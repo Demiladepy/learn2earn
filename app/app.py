@@ -1,0 +1,147 @@
+"""M8 LROI decision tool (Streamlit).
+
+    streamlit run app/app.py
+
+Reads only the processed outputs of run_all.py; no analysis happens here except
+the scenario re-score, which reuses the M6 scoring and proof code.
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src import config  # noqa: E402
+from src.m6_certify import COMPS, _query, _scale  # noqa: E402
+
+st.set_page_config(page_title="LROI: Learning Return on Investment", page_icon=":books:", layout="wide")
+P = config.PROCESSED
+
+
+@st.cache_data
+def load():
+    d = {n: pd.read_parquet(P / f"{n}.parquet") for n in ["ledger", "retention", "forecast", "typology", "econ", "certified"]}
+    m = {x["name"]: x for x in json.loads((config.RESULTS / "metrics.json").read_text())}
+    info = P / "run_info.json"
+    synthetic = json.loads(info.read_text()).get("synthetic", False) if info.exists() else False
+    return d, m, synthetic
+
+
+try:
+    D, M, SYN = load()
+except FileNotFoundError:
+    st.error("No processed data yet. Run `python run_all.py` first.")
+    st.stop()
+
+cert = D["certified"].copy()
+k = config.TOP_K
+
+st.title("Learning Return on Investment")
+st.caption("Where education spending stops producing learning, what it costs, and which countries to target first, proven.")
+if SYN:
+    st.warning("Running on a synthetic test fixture. These numbers are not findings.")
+
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("Public spend producing no learning, per year", M.get("ledger_total_usd_annual", {}).get("display", "n/a"))
+c2.metric("Median share of schooling without learning", M.get("median_waste_share_pct", {}).get("display", "n/a"))
+c3.metric(f"Countries proven in the top {k}", M.get("m6_certified_in", {}).get("display", "n/a"))
+c4.metric("Countries off track for 2030", M.get("m4_countries_off_track", {}).get("display", "n/a"))
+
+tab_rank, tab_country, tab_scen, tab_method = st.tabs(["Certified ranking", "Country view", "Scenario", "Method"])
+
+# ------------------------------------------------------------------ ranking
+with tab_rank:
+    st.subheader(f"Where to act first: top {k}, proven under uncertainty")
+    st.write("**Certified in**: in the top list for every allowed weighting and every value in its uncertainty range. "
+             "**Uncertain**: depends on data or weights. **Certified out**: cannot reach the list.")
+    show = cert[["entity", "status", "score", "point_rank", "robustness_factor", "settle_at_own_interval_pct"]].rename(columns={
+        "entity": "Country", "status": "Status", "score": "Score (mid weights)", "point_rank": "Point rank",
+        "robustness_factor": "Robustness (x wider intervals)", "settle_at_own_interval_pct": "Settles if own interval shrinks to (%)"})
+    status_filter = st.multiselect("Show", ["certified in", "uncertain", "certified out"], default=["certified in", "uncertain"])
+    st.dataframe(show[show["Status"].isin(status_filter)].sort_values("Point rank"), hide_index=True, use_container_width=True)
+
+# ------------------------------------------------------------------ country
+names = cert.sort_values("point_rank")["entity"].tolist()
+with tab_country:
+    who = st.selectbox("Country", names, key="country")
+    iso = cert.loc[cert["entity"] == who, "iso3"].iloc[0]
+    row = lambda n: D[n][D[n]["iso3"] == iso].iloc[0] if (D[n]["iso3"] == iso).any() else pd.Series(dtype=float)  # noqa: E731
+    L, R, T, F, E, C = row("ledger"), row("retention"), row("typology"), row("forecast"), row("econ"), row("certified")
+    a, b, c = st.columns(3)
+    a.metric("Expected years of school", f"{L.get('eyrs', np.nan):.1f}")
+    a.metric("Learning-adjusted years", f"{L.get('lays', np.nan):.1f}")
+    a.metric("Share of schooling without learning", f"{100 * L.get('waste_share', np.nan):.0f}%")
+    b.metric("Public spend producing no learning", f"${L.get('waste_usd_annual', np.nan) / 1e9:,.2f} bn / yr")
+    b.metric("Future output at stake", f"${E.get('future_gdp_at_stake_usd', np.nan) / 1e9:,.1f} bn / yr")
+    b.metric("Type", str(T.get("type", "n/a")))
+    c.metric("Secondary net enrolment, latest", f"{F.get('y0', np.nan):.0f}%")
+    c.metric("2030 forecast", f"{F.get('ner_sec_2030', np.nan):.0f}% ({F.get('ner_sec_2030_lo', np.nan):.0f}-{F.get('ner_sec_2030_hi', np.nan):.0f})")
+    c.metric("Priority status", f"{C.get('status', 'n/a')} (point rank {int(C.get('point_rank', 0))})")
+    st.info(f"**Recommended fix:** {T.get('intervention', 'n/a')}")
+    gap = pd.DataFrame({"Sex": ["Girls", "Boys"], "Primary": [R.get("ner_primary_f"), R.get("ner_primary_m")],
+                        "Secondary": [R.get("ner_secondary_f"), R.get("ner_secondary_m")]}).melt("Sex", var_name="Level", value_name="Net enrolment %")
+    st.plotly_chart(px.bar(gap, x="Level", y="Net enrolment %", color="Sex", barmode="group",
+                           title="The retention cliff, by sex"), use_container_width=True)
+    if isinstance(C.get("counterexample"), str):
+        cx = json.loads(C["counterexample"])
+        st.caption(f"Why uncertain: with weights {cx['weights']}, it can be outranked by {', '.join(cx['outranked_by'][:5])}.")
+
+# ------------------------------------------------------------------ scenario
+with tab_scen:
+    st.subheader("Scenario: close part of the gap to income peers")
+    who_s = st.selectbox("Country", names, key="scen_country")
+    led = D["ledger"].copy()
+    led["gdp_q"] = pd.qcut(led["gdp_pc"].rank(method="first"), 5, labels=False)
+    me = led[led["entity"] == who_s].iloc[0]
+    peers = led[led["gdp_q"] == me["gdp_q"]]
+    ret = D["retention"].set_index("iso3")
+    peer_ws = float(peers["waste_share"].median())
+    peer_ner = float(ret.reindex(peers["iso3"])["ner_secondary"].median())
+    my_ner = float(ret.loc[me["iso3"], "ner_secondary"]) if me["iso3"] in ret.index else np.nan
+    s1, s2 = st.columns(2)
+    learn = s1.slider("Close learning gap to peer median (%)", 0, 100, 50)
+    retain = s2.slider("Close secondary enrolment gap to peer median (%)", 0, 100, 50)
+    new_ws = me["waste_share"] - learn / 100 * max(0.0, me["waste_share"] - peer_ws)
+    new_ner = my_ner + retain / 100 * max(0.0, peer_ner - my_ner) if my_ner == my_ner else np.nan
+    saved = (me["waste_share"] - new_ws) * me["annual_spend_usd"]
+    x1, x2, x3 = st.columns(3)
+    x1.metric("Learning waste share", f"{100 * new_ws:.0f}%", f"{100 * (new_ws - me['waste_share']):.0f} pp", delta_color="inverse")
+    x2.metric("Spend recovered for learning", f"${saved / 1e9:,.2f} bn / yr")
+    x3.metric("Secondary net enrolment", f"{new_ner:.0f}%" if new_ner == new_ner else "n/a",
+              f"+{new_ner - my_ner:.0f} pp" if new_ner == new_ner else None)
+    extra_kids = (new_ner - my_ner) / 100 * me["pop_seco"] if new_ner == new_ner and me["pop_seco"] == me["pop_seco"] else np.nan
+    if extra_kids == extra_kids:
+        st.write(f"About **{extra_kids:,.0f}** more secondary-age children in school.")
+
+    # Re-score and re-prove this country's status with the scenario applied to its components.
+    c = cert.reset_index(drop=True).copy()
+    i = int(c.index[c["entity"] == who_s][0])
+    ratio = new_ws / me["waste_share"] if me["waste_share"] else 1
+    ag_raw = 100 - ret.reindex(c["iso3"])["ner_secondary"]   # M6 scales access gap by its min-max span
+    ag_span = float(ag_raw.max() - ag_raw.min()) or 100.0
+    for suf in ("", "_lo", "_hi"):
+        c.loc[i, "learning_gap" + suf] *= ratio
+        if my_ner == my_ner and not c.loc[i, "access_gap_missing"]:
+            c.loc[i, "access_gap" + suf] = max(0.0, c.loc[i, "access_gap" + suf] - (new_ner - my_ner) / ag_span)
+    LO, HI = _scale(c, 1.0)
+    out_possible = _query(LO, HI, i, k, "out")[0]
+    in_possible = _query(LO, HI, i, k, "in")[0]
+    new_status = "certified in" if not out_possible else ("uncertain" if in_possible else "certified out")
+    st.write(f"Priority status: **{cert.loc[cert['entity'] == who_s, 'status'].iloc[0]}** today -> **{new_status}** under this scenario "
+             f"(re-proved with Z3).")
+    st.caption(f"Peers: GDP-per-capita quintile ({len(peers)} countries). Learning-gap component rescaled proportionally; "
+               "access gap shifted by the enrolment change.")
+
+# ------------------------------------------------------------------ method
+with tab_method:
+    for f in ["datasheet.md", "model_card.md", "proof_report.md"]:
+        p = config.DOCS / f
+        if p.exists():
+            with st.expander(f):
+                st.markdown(p.read_text())
+    st.download_button("Download metrics.json", (config.RESULTS / "metrics.json").read_text(), "metrics.json")

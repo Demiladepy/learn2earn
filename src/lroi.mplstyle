@@ -1,0 +1,21 @@
+# Shared figure style: figures drop into the LaTeX deck with matching fonts.
+figure.figsize: 6.4, 3.6
+figure.dpi: 150
+savefig.bbox: tight
+font.family: sans-serif
+font.sans-serif: DejaVu Sans, Helvetica, Arial
+font.size: 10
+axes.titlesize: 11
+axes.titleweight: bold
+axes.titlelocation: left
+axes.spines.top: False
+axes.spines.right: False
+axes.edgecolor: 444444
+axes.labelcolor: 333333
+axes.grid: True
+grid.color: e6e6e6
+grid.linewidth: 0.6
+xtick.color: 555555
+ytick.color: 555555
+legend.frameon: False
+axes.prop_cycle: cycler('color', ['1f5fa8', 'c2582b', '6b8e23', '7a5195', '888888'])
