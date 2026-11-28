@@ -24,6 +24,7 @@ async function caption(page, text, ms = 4500) {
 }
 
 async function tab(page, name) {
+  await page.evaluate(() => { const el = document.getElementById('lroi-caption'); if (el) el.remove(); });
   await page.getByRole('tab', { name }).click();
   await page.waitForTimeout(2500);
 }
@@ -56,20 +57,25 @@ async function pick(page, index, country) {
   await page.mouse.wheel(0, -3000); await page.waitForTimeout(800);
 
   await tab(page, 'Country view');
-  await pick(page, 0, 'Nigeria');
+  await pick(page, 0, 'Pakistan');
   await caption(page, 'Country view: years in school vs learning-adjusted years, the money lost, and the 2030 forecast with a calibrated interval.', 6500);
   await page.mouse.wheel(0, 500); await page.waitForTimeout(1500);
   await caption(page, 'The typology turns the diagnosis into a fix: retention first, quality first, or both.', 5500);
   await page.mouse.wheel(0, -3000); await page.waitForTimeout(800);
 
   await tab(page, 'Scenario');
-  await pick(page, 1, 'Nigeria');
+  await pick(page, 1, 'Pakistan');
   await caption(page, 'Scenario: close part of the gap to income-group peers and see learning recovered and children back in school.', 5500);
-  const sliders = page.locator('[role="slider"]');
+  // Streamlit range inputs are visually hidden: focus them and use the keyboard. Re-locate and
+  // re-focus in small batches, because each value change re-renders the widget.
   for (let s = 0; s < 2; s++) {
-    await sliders.nth(s).focus();
-    for (let i = 0; i < 30; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(40); }
-    await page.waitForTimeout(3000);
+    for (let batch = 0; batch < 6; batch++) {
+      const handle = page.locator('[data-testid="stSlider"] input[type="range"]').nth(s);
+      await handle.focus();
+      for (let i = 0; i < 5; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(60); }
+      await page.waitForTimeout(700);
+    }
+    await page.waitForTimeout(2000);
   }
   await page.mouse.wheel(0, 400); await page.waitForTimeout(1500);
   await caption(page, 'Every scenario is re-proved with Z3, so the new priority status is a guarantee, not an estimate.', 6500);

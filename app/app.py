@@ -39,6 +39,15 @@ except FileNotFoundError:
     st.stop()
 
 cert = D["certified"].copy()
+
+
+def num(v, spec: str, pre: str = "", post: str = "", scale: float = 1.0) -> str:
+    """Format a value for display; missing data reads 'n/a', never 'nan'."""
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return "n/a"
+    return "n/a" if v != v else f"{pre}{v / scale:{spec}}{post}"
 k = config.TOP_K
 
 st.title("Learning Return on Investment")
@@ -57,7 +66,7 @@ tab_rank, tab_country, tab_scen, tab_method = st.tabs(["Certified ranking", "Cou
 
 # ------------------------------------------------------------------ ranking
 with tab_rank:
-    st.subheader(f"Where to act first: top {k}, proven under uncertainty")
+    st.subheader("Where to act first: proven rank ranges under uncertainty")
     st.write("**Certified in**: in the top list for every allowed weighting and every value in its uncertainty range. "
              "**Uncertain**: depends on data or weights. **Certified out**: cannot reach the list.")
     st.image(str(config.FIGURES / "m6_rank_bounds.png"), use_container_width=True)
@@ -77,14 +86,14 @@ with tab_country:
     row = lambda n: D[n][D[n]["iso3"] == iso].iloc[0] if (D[n]["iso3"] == iso).any() else pd.Series(dtype=float)  # noqa: E731
     L, R, T, F, E, C = row("ledger"), row("retention"), row("typology"), row("forecast"), row("econ"), row("certified")
     a, b, c = st.columns(3)
-    a.metric("Expected years of school", f"{L.get('eyrs', np.nan):.1f}")
-    a.metric("Learning-adjusted years", f"{L.get('lays', np.nan):.1f}")
-    a.metric("Share of schooling without learning", f"{100 * L.get('waste_share', np.nan):.0f}%")
-    b.metric("Public spend producing no learning", f"${L.get('waste_usd_annual', np.nan) / 1e9:,.2f} bn / yr")
-    b.metric("Future output at stake", f"${E.get('future_gdp_at_stake_usd', np.nan) / 1e9:,.1f} bn / yr")
+    a.metric("Expected years of school", num(L.get('eyrs'), ".1f"))
+    a.metric("Learning-adjusted years", num(L.get('lays'), ".1f"))
+    a.metric("Share of schooling without learning", num(L.get('waste_share'), ".0f", post="%", scale=0.01))
+    b.metric("Public spend producing no learning", num(L.get('waste_usd_annual'), ",.2f", "$", " bn / yr", 1e9))
+    b.metric("Future output at stake", num(E.get('future_gdp_at_stake_usd'), ",.1f", "$", " bn / yr", 1e9))
     b.metric("Type", str(T.get("type", "n/a")))
-    c.metric("Secondary net enrolment, latest", f"{F.get('y0', np.nan):.0f}%")
-    c.metric("2030 forecast", f"{F.get('ner_sec_2030', np.nan):.0f}% ({F.get('ner_sec_2030_lo', np.nan):.0f}-{F.get('ner_sec_2030_hi', np.nan):.0f})")
+    c.metric("Secondary net enrolment, latest", num(F.get('y0'), ".0f", post="%"))
+    c.metric("2030 forecast", num(F.get('ner_sec_2030'), ".0f", post="%") + (f" ({num(F.get('ner_sec_2030_lo'), '.0f')}-{num(F.get('ner_sec_2030_hi'), '.0f')})" if F.get('ner_sec_2030') == F.get('ner_sec_2030') and 'ner_sec_2030' in F else ""))
     if "worst_rank" in C and C.get("worst_rank") == C.get("worst_rank"):
         c.metric("Proven priority rank", f"{int(C['best_rank'])} to {int(C['worst_rank'])}",
                  help=f"Rank at mid weights: {int(C.get('point_rank', 0))}. Bounds hold for every allowed weighting and data value.")
@@ -122,7 +131,7 @@ with tab_scen:
     saved = (me["waste_share"] - new_ws) * me["annual_spend_usd"]
     x1, x2, x3 = st.columns(3)
     x1.metric("Learning waste share", f"{100 * new_ws:.0f}%", f"{100 * (new_ws - me['waste_share']):.0f} pp", delta_color="inverse")
-    x2.metric("Spend recovered for learning", f"${saved / 1e9:,.2f} bn / yr")
+    x2.metric("Spend recovered for learning", num(saved, ",.2f", "$", " bn / yr", 1e9))
     x3.metric("Secondary net enrolment", f"{new_ner:.0f}%" if new_ner == new_ner else "n/a",
               f"+{new_ner - my_ner:.0f} pp" if new_ner == new_ner else None)
     extra_kids = (new_ner - my_ner) / 100 * me["pop_seco"] if new_ner == new_ner and me["pop_seco"] == me["pop_seco"] else np.nan
