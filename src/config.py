@@ -30,6 +30,26 @@ WB_SERIES = {
     "SP.PRM.TOTL.IN": "pop_prim",     # Population of official primary school age
     "SP.SEC.TOTL.IN": "pop_seco",     # Population of official secondary school age
     "HD.HCI.OVRL": "hci",             # Human Capital Index
+    # UIS equivalents of the spend-per-student series (EdStats ships these instead of SE.XPD.*.PC.ZS)
+    "UIS.XUNIT.GDPCAP.1.FSGOV": "xpd_prim",   # Initial gov. funding per primary student, % GDP per capita
+    "UIS.XUNIT.GDPCAP.23.FSGOV": "xpd_seco",  # Initial gov. funding per secondary student, % GDP per capita
+    # Extra depth: HCI components by sex, for a gendered learning gap and a LAYS consistency check
+    "HD.HCI.EYRS.FE": "eyrs_f", "HD.HCI.EYRS.MA": "eyrs_m",
+    "HD.HCI.HLOS": "hlo", "HD.HCI.HLOS.FE": "hlo_f", "HD.HCI.HLOS.MA": "hlo_m",
+}
+# EdStats extract (World Bank Databank export, last updated 2020-04-21), vendored from a public repo
+EDSTATS_FILE = RAW / "external" / "edstats_2019.csv.gz"
+HCI2020_FILE = RAW / "external" / "hci_indicators_wbopendata.csv"
+COUNTRY_META_FILE = RAW / "external" / "country_metadata.csv"
+LP_PROVENANCE = {
+    "publisher": "World Bank, Human Capital Index 2020 (WDI), as hosted by the World Bank LearningPoverty repository",
+    "retrieved_from": "https://github.com/worldbank/LearningPoverty/tree/e968f8d76929f8ffd21733d4d3a18f14d94e9e71/01_data/011_rawdata/hosted_in_repo",
+    "license": "World Bank data: CC BY 4.0",
+}
+EDSTATS_PROVENANCE = {
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0",
 }
 
 # Placeholder rows: OWID long-run files carry stub years (1820 ...).

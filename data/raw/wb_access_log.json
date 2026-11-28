@@ -1,0 +1,140 @@
+{
+  "HD.HCI.EYRS": {
+    "name": "Human Capital Index (HCI): Expected Years of School, Total",
+    "accessed": "2026-11-28",
+    "rows_non_null": 157,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0",
+    "hci2020": {
+      "rows": 174,
+      "publisher": "World Bank, Human Capital Index 2020 (WDI), as hosted by the World Bank LearningPoverty repository",
+      "retrieved_from": "https://github.com/worldbank/LearningPoverty/tree/e968f8d76929f8ffd21733d4d3a18f14d94e9e71/01_data/011_rawdata/hosted_in_repo",
+      "license": "World Bank data: CC BY 4.0"
+    }
+  },
+  "NY.GDP.PCAP.CD": {
+    "name": "GDP per capita (current US$)",
+    "accessed": "2026-11-28",
+    "rows_non_null": 2031,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0"
+  },
+  "SP.PRM.TOTL.IN": {
+    "name": "School age population, primary education, both sexes (number)",
+    "accessed": "2026-11-28",
+    "rows_non_null": 2359,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0"
+  },
+  "SP.SEC.TOTL.IN": {
+    "name": "School age population, secondary education, both sexes (number)",
+    "accessed": "2026-11-28",
+    "rows_non_null": 2379,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0"
+  },
+  "HD.HCI.OVRL": {
+    "name": "Human Capital Index (HCI) Score: Total (Scale 0-1)",
+    "accessed": "2026-11-28",
+    "rows_non_null": 157,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0",
+    "hci2020": {
+      "rows": 174,
+      "publisher": "World Bank, Human Capital Index 2020 (WDI), as hosted by the World Bank LearningPoverty repository",
+      "retrieved_from": "https://github.com/worldbank/LearningPoverty/tree/e968f8d76929f8ffd21733d4d3a18f14d94e9e71/01_data/011_rawdata/hosted_in_repo",
+      "license": "World Bank data: CC BY 4.0"
+    }
+  },
+  "UIS.XUNIT.GDPCAP.1.FSGOV": {
+    "name": "Initial government funding per primary student as a percentage of GDP per capita",
+    "accessed": "2026-11-28",
+    "rows_non_null": 709,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0"
+  },
+  "UIS.XUNIT.GDPCAP.23.FSGOV": {
+    "name": "Initial government funding per secondary student as a percentage of GDP per capita",
+    "accessed": "2026-11-28",
+    "rows_non_null": 640,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0"
+  },
+  "HD.HCI.EYRS.FE": {
+    "name": "Human Capital Index (HCI): Expected Years of School, Female",
+    "accessed": "2026-11-28",
+    "rows_non_null": 138,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0",
+    "hci2020": {
+      "rows": 168,
+      "publisher": "World Bank, Human Capital Index 2020 (WDI), as hosted by the World Bank LearningPoverty repository",
+      "retrieved_from": "https://github.com/worldbank/LearningPoverty/tree/e968f8d76929f8ffd21733d4d3a18f14d94e9e71/01_data/011_rawdata/hosted_in_repo",
+      "license": "World Bank data: CC BY 4.0"
+    }
+  },
+  "HD.HCI.EYRS.MA": {
+    "name": "Human Capital Index (HCI): Expected Years of School, Male",
+    "accessed": "2026-11-28",
+    "rows_non_null": 137,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0",
+    "hci2020": {
+      "rows": 168,
+      "publisher": "World Bank, Human Capital Index 2020 (WDI), as hosted by the World Bank LearningPoverty repository",
+      "retrieved_from": "https://github.com/worldbank/LearningPoverty/tree/e968f8d76929f8ffd21733d4d3a18f14d94e9e71/01_data/011_rawdata/hosted_in_repo",
+      "license": "World Bank data: CC BY 4.0"
+    }
+  },
+  "HD.HCI.HLOS": {
+    "name": "Harmonized Test Scores, Total",
+    "accessed": "2026-11-28",
+    "rows_non_null": 157,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0",
+    "hci2020": {
+      "rows": 174,
+      "publisher": "World Bank, Human Capital Index 2020 (WDI), as hosted by the World Bank LearningPoverty repository",
+      "retrieved_from": "https://github.com/worldbank/LearningPoverty/tree/e968f8d76929f8ffd21733d4d3a18f14d94e9e71/01_data/011_rawdata/hosted_in_repo",
+      "license": "World Bank data: CC BY 4.0"
+    }
+  },
+  "HD.HCI.HLOS.FE": {
+    "name": "Harmonized Test Scores, Female",
+    "accessed": "2026-11-28",
+    "rows_non_null": 143,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0",
+    "hci2020": {
+      "rows": 158,
+      "publisher": "World Bank, Human Capital Index 2020 (WDI), as hosted by the World Bank LearningPoverty repository",
+      "retrieved_from": "https://github.com/worldbank/LearningPoverty/tree/e968f8d76929f8ffd21733d4d3a18f14d94e9e71/01_data/011_rawdata/hosted_in_repo",
+      "license": "World Bank data: CC BY 4.0"
+    }
+  },
+  "HD.HCI.HLOS.MA": {
+    "name": "Harmonized Test Scores, Male",
+    "accessed": "2026-11-28",
+    "rows_non_null": 143,
+    "publisher": "World Bank, Education Statistics (EdStats) via Databank; export last updated 2020-04-21",
+    "retrieved_from": "https://github.com/gagolews/teaching-data/blob/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek/edstats_2019.csv.gz",
+    "license": "World Bank data: CC BY 4.0",
+    "hci2020": {
+      "rows": 158,
+      "publisher": "World Bank, Human Capital Index 2020 (WDI), as hosted by the World Bank LearningPoverty repository",
+      "retrieved_from": "https://github.com/worldbank/LearningPoverty/tree/e968f8d76929f8ffd21733d4d3a18f14d94e9e71/01_data/011_rawdata/hosted_in_repo",
+      "license": "World Bank data: CC BY 4.0"
+    }
+  }
+}

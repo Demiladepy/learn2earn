@@ -23,7 +23,7 @@ NB = {
                   ["from src import m2_ledger\nled = m2_ledger.build()\nled.nlargest(15, 'waste_usd_annual')[['entity','eyrs','lays','lost_years','waste_share','waste_usd_annual','waste_usd_cohort']]",
                    FIG.format("m2_access_vs_learning"), FIG.format("m2_ledger_top15")]),
     "03_retention": ("M3 Retention and gender", "src/m3_retention.py",
-                     ["from src import m3_retention\nret = m3_retention.build()\nret.nlargest(15, 'transition_gap')[['entity','transition_gap_f','transition_gap_m','gpi_secondary','oos_rate_secondary']]",
+                     ["from src import m3_retention\nret = m3_retention.build()\nret.nlargest(15, 'transition_gap')[['entity','transition_gap_f','transition_gap_m','gpi_secondary','oos_rate','oos_female_share']]",
                       FIG.format("m3_retention_cliff")]),
     "04_model": ("M4 Predictive model: who misses 2030", "src/m4_forecast.py",
                  ["from src import m4_forecast\nfc = m4_forecast.build()\njson.loads((config.PROCESSED / 'model_eval.json').read_text())",
@@ -35,7 +35,7 @@ NB = {
     "06_econ": ("M7 Economic cost (HCI framework)", "src/m7_econ.py",
                 ["from src import m7_econ\nec = m7_econ.build()\nec.nlargest(15, 'future_gdp_at_stake_usd')", FIG.format("m7_econ_cost")]),
     "07_verify": ("M6 Certified targeting and claim check", "src/m6_certify.py",
-                  ["from src import m6_certify, metrics\nres = m6_certify.build()\nres[['entity','status','score','point_rank','robustness_factor','settle_at_own_interval_pct']].head(25)",
+                  ["from src import m6_certify, metrics\nres = m6_certify.build()\nres[['entity','status','score','point_rank','best_rank','worst_rank','access_imputed']].head(25)",
                    FIG.format("m6_certified_rank"), "display(Markdown((config.DOCS / 'proof_report.md').read_text()))",
                    "metrics.write_tex()\npd.DataFrame(json.loads((config.RESULTS / 'metrics.json').read_text()))[['name','display','source','method']]"]),
 }

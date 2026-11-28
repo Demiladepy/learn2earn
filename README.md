@@ -10,6 +10,7 @@ Public money should produce measurable learning, and every targeting decision sh
 |---|---|
 | Live decision tool | `APP_URL` |
 | Pitch deck | 12-slide PDF, submitted on the portal |
+| Research paper | `paper/lroi_paper.tex` (PDF in releases) |
 | Team | TEAM NAME: Demilade (data and story), Teammate A (ML and analysis), Teammate B (AI systems and product) |
 
 ## How it answers the brief
@@ -21,6 +22,16 @@ Public money should produce measurable learning, and every targeting decision sh
 | Optimise primary-to-secondary retention | Transition gap by sex, gender parity, out-of-school rates | `src/m3_retention.py` |
 | Pinpoint where sustainability curricula and reusable materials have most impact | Access x learning typology mapped to interventions, plus certified ranking | `src/m5_typology.py`, `src/m6_certify.py` |
 | Predictive models or decision-support tools | LightGBM 2030 forecast with model card; Streamlit decision tool | `src/m4_forecast.py`, `app/app.py` |
+
+## Data
+
+| Source | What | Provenance |
+|---|---|---|
+| Organiser case files (Our World in Data format) | LAYS; out-of-school children by sex; net enrolment by level and sex; attainment shares | `data/raw/*.csv` |
+| World Bank EdStats export (last updated 2020-04-21) | HCI 2017 (EYRS, test scores by sex), GDP per capita, school-age population, UIS government funding per primary and secondary student | public mirror [gagolews/teaching-data@0a4424b](https://github.com/gagolews/teaching-data/tree/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek) |
+| World Bank Human Capital Index 2020 + country metadata | EYRS, LAYS, test scores by sex (2020); region and income group | [worldbank/LearningPoverty@e968f8d](https://github.com/worldbank/LearningPoverty/tree/e968f8d76929f8ffd21733d4d3a18f14d94e9e71/01_data/011_rawdata/hosted_in_repo) |
+
+Cross-source check: the case-file LAYS equals the World Bank's EYRS x HLO / 625 to within rounding for every country, so the files can be joined (`lays_check_*` in `metrics.json`).
 
 ## Pipeline
 
@@ -46,11 +57,12 @@ pip install -r requirements.txt
 
 1. Put the four case files in `data/raw/`:
    `learning_adjusted_years.csv`, `out_of_school_children.csv`, `gender_edu_gap.csv`, `basic_edu_share.csv`.
-2. Download the World Bank series:
+2. Build the World Bank series from the vendored extracts in `data/raw/external/` (no network needed):
    ```bash
-   python -m src.fetch_wb
+   python -m src.fetch_edstats
    ```
-   If the API is unreachable, download each indicator's CSV from `https://data.worldbank.org/indicator/<CODE>` and drop the `API_<CODE>_DS2_en_csv_*.csv` file into `data/raw/`. Codes: `HD.HCI.EYRS`, `SE.XPD.PRIM.PC.ZS`, `SE.XPD.SECO.PC.ZS`, `NY.GDP.PCAP.CD`, `SP.PRM.TOTL.IN`, `SP.SEC.TOTL.IN`, `HD.HCI.OVRL`.
+   This writes `data/raw/wb_<CODE>.csv` from the World Bank EdStats export (2010-2019) and HCI 2020, and logs provenance.
+   With internet access, `python -m src.fetch_wb` pulls the same series live from the World Bank API instead.
 3. Run the pipeline (about 30 seconds):
    ```bash
    python run_all.py
@@ -85,11 +97,11 @@ check_claims.py    deck number checker
 ## Methods in one line each
 
 - **Ledger.** Waste share = 1 - LAYS/EYRS; waste in USD = waste share x annual public spend on enrolled primary and secondary students (spend per student = % of GDP per capita x GDP per capita).
-- **Forecast.** LightGBM on (country, origin year, horizon) pairs, monotone in current enrolment and GDP; out-of-time validation against a per-country linear trend; quantile models give an 80% interval.
+- **Forecast.** LightGBM on (country, origin year, horizon) pairs, monotone in current enrolment and GDP; out-of-time validation against a per-country linear trend; conformalized quantile regression (MAPIE) gives calibrated 80% intervals.
 - **Typology.** Median splits on access gap (100 - secondary net enrolment) and learning gap.
-- **Certified targeting.** Priority score is a weighted sum of four components. Weights may sit anywhere in stated ranges; each component may sit anywhere in an interval set by data age, missing values and model intervals. Z3 decides, exactly, whether each country can fall out of or enter the top k. See `docs/proof_report.md`.
+- **Certified targeting.** Priority score is a weighted sum of four components. Weights may sit anywhere in stated ranges; each component may sit anywhere in an interval (learning-data age, conformal forecast intervals, CV+ conformal imputation for countries with no enrolment data). Z3 decides exactly whether each country can fall out of or enter the top k, and binary search gives every country a proven best and worst rank. See `docs/proof_report.md`.
 - **Economic cost.** One cited conversion inside the Human Capital Index framework: productivity shortfall = 1 - exp(-r x lost years).
 
 ## Tools used (disclosure)
 
-Python, pandas, NumPy, scikit-learn, LightGBM, Z3 (z3-solver), matplotlib, Plotly, Streamlit, Jupyter, LaTeX Beamer, Git and GitHub. Claude Code (Anthropic) assisted with writing pipeline code. Data: organiser case files (Our World in Data format) and World Bank WDI and HCI.
+Python, pandas, NumPy, scikit-learn, LightGBM, MAPIE (conformal prediction), Z3 (z3-solver), matplotlib, Plotly, Streamlit, Jupyter, LaTeX (Beamer, BibTeX), Git and GitHub. Claude Code (Anthropic) assisted with writing pipeline code. Data: organiser case files (Our World in Data format) and World Bank WDI and HCI.

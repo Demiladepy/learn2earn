@@ -30,17 +30,27 @@ def build() -> pd.DataFrame:
         parts = [c for c in oos_cols if f"_{lvl}_" in c]
         if parts:
             p[f"oos_{lvl}"] = p[parts].sum(axis=1, min_count=1)
-    p["oos_total"] = p[[c for c in ("oos_primary", "oos_secondary") if c in p]].sum(axis=1, min_count=1)
+    parts = [c for c in ("oos_primary", "oos_secondary") if c in p]
+    all_cols = [c for c in oos_cols if c.startswith("oos_all_")]
+    if parts:
+        p["oos_total"] = p[parts].sum(axis=1, min_count=1)
+    else:  # the case file only has the combined primary+secondary count, by sex
+        p["oos_total"] = p[all_cols].sum(axis=1, min_count=1)
+    for sx in ("f", "m"):
+        if f"oos_all_{sx}" in p:
+            p[f"oos_{sx}"] = p[f"oos_all_{sx}"]
     cols = ["ner_primary_f", "ner_primary_m", "ner_secondary_f", "ner_secondary_m",
-            "oos_primary", "oos_secondary", "oos_total", "pop_prim", "pop_seco"]
+            "oos_primary", "oos_secondary", "oos_total", "oos_f", "oos_m", "pop_prim", "pop_seco"]
     s = latest(p, cols)
     for sx in ("f", "m"):
         s[f"transition_gap_{sx}"] = s[f"ner_primary_{sx}"] - s[f"ner_secondary_{sx}"]
     s["transition_gap"] = s[["transition_gap_f", "transition_gap_m"]].mean(axis=1)
     s["ner_secondary"] = s[["ner_secondary_f", "ner_secondary_m"]].mean(axis=1)
     s["gpi_secondary"] = s["ner_secondary_f"] / s["ner_secondary_m"]
-    s["oos_rate_primary"] = s.get("oos_primary") / s.get("pop_prim")
-    s["oos_rate_secondary"] = s.get("oos_secondary") / s.get("pop_seco")
+    school_pop = s.get("pop_prim") + s.get("pop_seco") if {"pop_prim", "pop_seco"} <= set(s.columns) else np.nan
+    s["oos_rate"] = s["oos_total"] / school_pop
+    if {"oos_f", "oos_m"} <= set(s.columns):
+        s["oos_female_share"] = s["oos_f"] / (s["oos_f"] + s["oos_m"])
     s["oos_trend_per_year"] = p.groupby("iso3").apply(_slope, "oos_total", include_groups=False).reindex(s.index)
     out = s.reset_index().rename(columns={"index": "iso3"})
     out.to_parquet(config.PROCESSED / "retention.parquet", index=False)

@@ -75,6 +75,34 @@ def make_pairs(s: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _cqr(fit_df: pd.DataFrame, cal_df: pd.DataFrame, confidence: float = 0.8):
+    """Conformalized quantile regression (Romano, Patterson and Candes 2019) via MAPIE.
+
+    LightGBM quantile models give a heteroscedastic band; a held-out calibration set
+    (later target years than the fit set) corrects its width so that coverage holds
+    on exchangeable data. Coverage under time shift is checked empirically on the test set.
+    """
+    from mapie.regression import ConformalizedQuantileRegressor
+    est = lgb.LGBMRegressor(**dict(PARAMS, objective="quantile", alpha=0.5))
+    m = ConformalizedQuantileRegressor(est, confidence_level=confidence)
+    m.fit(fit_df[FEATURES], fit_df["y"])
+    m.conformalize(cal_df[FEATURES], cal_df["y"])
+    return m
+
+
+def _time_split(df: pd.DataFrame, gap: int = 2, cal_span: int = 8):
+    """Fit / calibration split that mimics the forecasting task being evaluated.
+
+    Fit on targets up to a cut-off; calibrate on pairs whose origin is at or before the cut-off
+    and whose target is more than `gap` years after it, i.e. genuine multi-year-ahead forecasts.
+    Calibrating on short-horizon pairs would under-state the error of long-horizon forecasts.
+    """
+    cut = df["target_year"].max() - cal_span
+    fit = df[df["target_year"] <= cut]
+    cal = df[(df["y0_year"] <= cut) & (df["target_year"] > cut + gap)]
+    return fit, cal
+
+
 def _fit(X, y, alpha=None):
     kw = dict(PARAMS)
     if alpha is None:
@@ -97,12 +125,17 @@ def build() -> pd.DataFrame:
     mae_model = float(np.mean(np.abs(pred - test["y"])))
     bmask = test["baseline"].notna()
     mae_base = float(np.mean(np.abs(test.loc[bmask, "baseline"] - test.loc[bmask, "y"])))
-    lo_v, hi_v = _fit(train[FEATURES], train["y"], .1).predict(test[FEATURES]), _fit(train[FEATURES], train["y"], .9).predict(test[FEATURES])
-    coverage = float(np.mean((test["y"] >= lo_v) & (test["y"] <= hi_v)))
+    # raw quantile band vs conformalized band, both scored on the same out-of-time test set
+    lo_q, hi_q = _fit(train[FEATURES], train["y"], .1).predict(test[FEATURES]), _fit(train[FEATURES], train["y"], .9).predict(test[FEATURES])
+    coverage_raw = float(np.mean((test["y"] >= lo_q) & (test["y"] <= hi_q)))
+    cqr_v = _cqr(*_time_split(train))
+    _, iv = cqr_v.predict_interval(test[FEATURES])
+    coverage = float(np.mean((test["y"] >= iv[:, 0, 0]) & (test["y"] <= iv[:, 1, 0])))
+    width = float(np.mean(iv[:, 1, 0] - iv[:, 0, 0]))
 
     # Final models on all pairs; forecast 2030 from each country's latest observation.
     m_all = _fit(pairs[FEATURES], pairs["y"])
-    q_lo, q_hi = _fit(pairs[FEATURES], pairs["y"], .1), _fit(pairs[FEATURES], pairs["y"], .9)
+    cqr = _cqr(*_time_split(pairs))
     rows = []
     for iso, g in s.groupby("iso3"):
         obs = g.dropna(subset=["y"])
@@ -116,8 +149,9 @@ def build() -> pd.DataFrame:
     fc = pd.DataFrame(rows)
     X = fc[FEATURES]
     fc["ner_sec_2030"] = np.clip(m_all.predict(X), 0, 100)
-    fc["ner_sec_2030_lo"] = np.clip(np.minimum(q_lo.predict(X), fc["ner_sec_2030"]), 0, 100)
-    fc["ner_sec_2030_hi"] = np.clip(np.maximum(q_hi.predict(X), fc["ner_sec_2030"]), 0, 100)
+    _, iv_f = cqr.predict_interval(X)
+    fc["ner_sec_2030_lo"] = np.clip(np.minimum(iv_f[:, 0, 0], fc["ner_sec_2030"]), 0, 100)
+    fc["ner_sec_2030_hi"] = np.clip(np.maximum(iv_f[:, 1, 0], fc["ner_sec_2030"]), 0, 100)
     fc["on_track"] = fc["ner_sec_2030"] >= config.SDG_SECONDARY_NER_TARGET
     fc["status"] = np.select(
         [fc["ner_sec_2030_lo"] >= config.SDG_SECONDARY_NER_TARGET, fc["ner_sec_2030_hi"] < config.SDG_SECONDARY_NER_TARGET],
@@ -129,13 +163,18 @@ def build() -> pd.DataFrame:
 
     shap_imp = {f: float(np.abs(contrib[:, i]).mean()) for i, f in enumerate(FEATURES)}
     card = dict(train_pairs=int(len(train)), test_pairs=int(len(test)), mae_model=mae_model, mae_baseline=mae_base,
-                interval_coverage_80=coverage, shap_mean_abs=shap_imp, split_year=SPLIT_YEAR)
+                interval_coverage_80=coverage, interval_coverage_raw_quantile=coverage_raw,
+                interval_width_pp=width, shap_mean_abs=shap_imp, split_year=SPLIT_YEAR)
     (config.PROCESSED / "model_eval.json").write_text(json.dumps(card, indent=2))
     write_model_card(card, fc)
 
     record("m4_mae_model_pp", mae_model, "pp", SRC, f"Out-of-time MAE, target years > {SPLIT_YEAR + 2}, percentage points")
     record("m4_mae_baseline_pp", mae_base, "pp", SRC, "Same test set, per-country linear trend baseline")
-    record("m4_interval_coverage_pct", 100 * coverage, "%", SRC, "Share of test values inside the 10-90% interval (target 80%)")
+    record("m4_interval_coverage_pct", 100 * coverage, "%", SRC,
+           "Out-of-time coverage of the conformalized 80% interval (CQR, MAPIE)")
+    record("m4_interval_coverage_raw_pct", 100 * coverage_raw, "%", SRC,
+           "Out-of-time coverage of the raw LightGBM 10-90% quantile band, before conformal calibration")
+    record("m4_interval_width_pp", width, "pp", SRC, "Mean width of the conformalized 80% interval")
     record("m4_countries_off_track", int((fc["status"] == "off track").sum()), "count", SRC,
            f"Upper 90% bound of 2030 secondary NER below {config.SDG_SECONDARY_NER_TARGET:.0f}%")
     record("m4_countries_forecast", int(len(fc)), "count", SRC, "Countries with a 2030 forecast")
@@ -150,13 +189,15 @@ def write_model_card(c: dict, fc: pd.DataFrame) -> None:
          f"and classify on/off track against a {config.SDG_SECONDARY_NER_TARGET:.0f}% team benchmark for SDG 4.1.", "",
          "**Data.** Case file `gender_edu_gap.csv` (UIS via OWID), WDI GDP per capita. Countries only.", "",
          f"**Model.** LightGBM regressor, monotone increasing in current enrolment and GDP per capita. "
-         f"Features: {', '.join(FEATURES)}. Quantile models (alpha 0.1, 0.9) for an 80% interval.", "",
+         f"Features: {', '.join(FEATURES)}. Conformalized quantile regression (CQR, MAPIE) for an 80% interval, calibrated on multi-year-ahead pairs that mimic the forecasting task (origin before a cut-off, target more than 2 years after).", "",
          f"**Validation.** Out-of-time: trained on target years <= {c['split_year']}, tested on target years > "
          f"{c['split_year'] + 2} with origin <= {c['split_year']}. Train pairs {c['train_pairs']}, test pairs {c['test_pairs']}.", "",
          "| Metric | Value |", "|---|---|",
          f"| MAE, model (pp) | {c['mae_model']:.2f} |",
          f"| MAE, linear-trend baseline (pp) | {c['mae_baseline']:.2f} |",
-         f"| 80% interval coverage | {c['interval_coverage_80']:.0%} |", "",
+         f"| 80% interval coverage, raw quantile band | {c['interval_coverage_raw_quantile']:.0%} |",
+         f"| 80% interval coverage, conformalized (CQR) | {c['interval_coverage_80']:.0%} |",
+         f"| Mean CQR interval width (pp) | {c['interval_width_pp']:.1f} |", "",
          f"**Verdict.** {'The model beats' if better else 'The model does NOT beat'} the baseline on held-out years. "
          + ("" if better else "We report the baseline as the primary forecast and the model as a sensitivity check."), "",
          "**Drivers (mean |SHAP|, pp).** " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(c["shap_mean_abs"].items(), key=lambda x: -x[1])), "",

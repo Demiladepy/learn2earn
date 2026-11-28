@@ -21,13 +21,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 METRICS = ROOT / "results" / "metrics.json"
 # Literals that are not claims: years, SDG labels, slide furniture. Extend with care.
-ALLOW = {str(y) for y in range(1990, 2036)} | {"4", "4.1", "12", "2", "3", "1", "10", "0", "100", "90",
-                                          "80%"}  # 80% = forecast interval level, a method parameter
-NUM = re.compile(r"(?<![\w.])\$?\d[\d,]*(?:\.\d+)?%?(?:\s(?:million|billion|trillion))?")
+ALLOW = {str(y) for y in range(1800, 2036)} | {"4", "4.1", "12", "2", "3", "1", "10", "0", "100", "90",
+                                          "80%",   # forecast interval level, a method parameter
+                                          "625",   # HCI test-score benchmark (Kraay 2018), a definition
+                                          "15", "20", "30"}  # chart sizes and rank tiers: definitions, not claims
+NUM = re.compile(r"(?<![\w.])\$?\d(?:[\d,]*\d)?(?:\.\d+)?%?(?:\s(?:million|billion|trillion))?")
 
 
 def strip_tex(src: str) -> str:
     src = re.sub(r"(?<!\\)%.*", "", src)                                   # comments
+    src = re.sub(r"(?<!\\)\$[^$]*\$", " ", src)                               # inline math: formulas, not claims
+    src = re.sub(r"\\(cite[pt]?|label|ref|bibliography\w*)\{[^}]*\}", " ", src)
     src = re.sub(r"\\begin\{(note|comment)\}.*?\\end\{\1\}", "", src, flags=re.S)
     src = re.sub(r"\\note\{[^}]*\}", "", src)
     src = re.sub(r"\\(includegraphics|input|usepackage|documentclass|definecolor|setbeamer\w*|usetheme|"
@@ -71,6 +75,8 @@ def main(path: Path) -> int:
             bare = t.lstrip("$").rstrip("%")
             if pdf and not re.search(r"[$%]|illion", t):
                 continue
+            if pdf and any(f"{t} {u}" in displays for u in ("million", "billion", "trillion")):
+                continue  # PDF layout split the number from its unit across lines
             if t in ALLOW or bare in ALLOW or t in displays or t.lstrip("$") in displays:
                 continue
             errors.append(f"line {line_no}: '{t}' is not in metrics.json -> {line.strip()[:90]}")

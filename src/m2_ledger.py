@@ -38,6 +38,32 @@ def build() -> pd.DataFrame:
     elif "eyrs_case" in s:
         s["eyrs"] = s["eyrs"].fillna(s["eyrs_case"])
 
+    # Year alignment: LAYS must come from the same HCI year as EYRS (EYRS exists only for 2017
+    # in the EdStats extract). Mixing LAYS 2020 with EYRS 2017 would invent waste.
+    lays_at = panel.dropna(subset=["lays"]).set_index(["iso3", "year"])["lays"]
+    for iso in s.index[s["eyrs"].notna()]:
+        y = int(s.at[iso, "eyrs_year"])
+        if (iso, y) in lays_at.index:
+            s.at[iso, "lays"], s.at[iso, "lays_year"] = lays_at[(iso, y)], y
+        else:
+            s.at[iso, "lays"] = np.nan  # no same-year LAYS: leave out rather than mix vintages
+
+    # Consistency check against the HCI definition LAYS = EYRS x HLO / 625.
+    extra = latest(panel, ["hlo", "eyrs_f", "eyrs_m", "hlo_f", "hlo_m"])
+    s = s.join(extra.drop(columns="entity"))
+    if "hlo" in s:
+        implied = s["eyrs"] * s["hlo"] / 625
+        both = s[["lays"]].assign(implied=implied).dropna()
+        if len(both):
+            record("lays_check_max_abs_diff", float((both["lays"] - both["implied"]).abs().max()), "years", SRC,
+                   "Max |LAYS (case file) - EYRS x HLO/625 (World Bank)| over countries; verifies the two sources agree")
+            record("lays_check_countries", int(len(both)), "count", SRC, "Countries in the LAYS consistency check")
+    # Gendered learning gap (HCI components by sex)
+    if {"eyrs_f", "hlo_f", "eyrs_m", "hlo_m"} <= set(s.columns):
+        s["waste_share_f"] = 1 - s["hlo_f"] / 625
+        s["waste_share_m"] = 1 - s["hlo_m"] / 625
+        s["lays_f"], s["lays_m"] = s["eyrs_f"] * s["hlo_f"] / 625, s["eyrs_m"] * s["hlo_m"] / 625
+
     s["lost_years"] = (s["eyrs"] - s["lays"]).clip(lower=0)
     s["waste_share"] = (1 - s["lays"] / s["eyrs"]).clip(0, 1)
     s["spend_prim_usd"] = s["xpd_prim"] / 100 * s["gdp_pc"]

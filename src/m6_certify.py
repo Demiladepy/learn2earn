@@ -43,18 +43,65 @@ def _norm(s: pd.Series) -> tuple[float, float]:
     return float(s.min()), float(s.max()) if len(s) else (0.0, 1.0)
 
 
-def components() -> pd.DataFrame:
-    """Point value and interval per country and component, all scaled to [0, 1]."""
+def impute_access_gap(d: pd.DataFrame, confidence: float = 0.9) -> pd.DataFrame:
+    """Fill missing access gaps with a CV+ conformal interval (Barber et al. 2021, via MAPIE).
+
+    Features are things we observe for nearly every country: out-of-school rate, learning
+    gap, LAYS, GDP per capita and school-age population. The interval carries a
+    finite-sample marginal coverage guarantee (>= 1 - 2*alpha for CV+), so the proof
+    still holds "for every value in the interval" without assuming worst-case [0, 1].
+    """
+    from mapie.regression import CrossConformalRegressor
+    from sklearn.ensemble import HistGradientBoostingRegressor
+
+    X = pd.DataFrame({"oos_rate": d["oos_rate"], "learning_gap": d["waste_share"], "lays": d["lays"],
+                      "log_gdp": np.log(d["gdp_pc"]), "log_pop": np.log(d["school_age_pop"])})
+    y = 100 - d["ner_secondary"]
+    obs, miss = y.notna(), y.isna()
+    d = d.copy()
+    d["access_imputed"] = False
+    if miss.sum() == 0 or obs.sum() < 30:
+        return d
+    reg = CrossConformalRegressor(HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=300,
+                                                                min_samples_leaf=8, random_state=0),
+                                  confidence_level=confidence, method="plus", cv=5, random_state=0)
+    reg.fit_conformalize(X[obs], y[obs])
+    point, iv = reg.predict_interval(X[miss])
+    d.loc[miss, "ner_secondary"] = 100 - np.clip(point, 0, 100)
+    d.loc[miss, "access_lo_imp"] = np.clip(iv[:, 0, 0], 0, 100)
+    d.loc[miss, "access_hi_imp"] = np.clip(iv[:, 1, 0], 0, 100)
+    d.loc[miss, "access_imputed"] = True
+    # Out-of-fold check of the interval on observed countries, reported in the proof report
+    from sklearn.model_selection import cross_val_predict
+    oof = cross_val_predict(HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=300,
+                                                          min_samples_leaf=8, random_state=0), X[obs], y[obs], cv=5)
+    d.attrs["impute_cv_mae_pp"] = float(np.mean(np.abs(oof - y[obs])))
+    d.attrs["impute_interval_width_pp"] = float(np.mean(iv[:, 1, 0] - iv[:, 0, 0]))
+    d.attrs["impute_n"] = int(miss.sum())
+    return d
+
+
+def components(impute: bool = True) -> pd.DataFrame:
+    """Point value and interval per country and component, all scaled to [0, 1].
+
+    impute=True: missing access gaps get a conformal interval (main result).
+    impute=False: missing components get the worst case [0, 1] (sensitivity analysis).
+    """
     led = pd.read_parquet(config.PROCESSED / "ledger.parquet")
     led = led.drop(columns=[c for c in led.columns if c.startswith("ner_")])
-    ret = pd.read_parquet(config.PROCESSED / "retention.parquet")[["iso3", "ner_secondary", "ner_secondary_f_year"]]
+    ret = pd.read_parquet(config.PROCESSED / "retention.parquet")[["iso3", "ner_secondary", "ner_secondary_f_year", "oos_rate"]]
     fc = pd.read_parquet(config.PROCESSED / "forecast.parquet")[["iso3", "ner_sec_2030", "ner_sec_2030_lo", "ner_sec_2030_hi"]]
     d = led.merge(ret, on="iso3", how="left").merge(fc, on="iso3", how="left")
     d = d[d["waste_share"].notna()].copy()  # learning gap is the core signal; no LAYS, no rank
+    d["access_imputed"] = False
+    if impute:
+        d = impute_access_gap(d)
 
     ref_year = int(d["lays_year"].max())
-    age = (ref_year - d["oldest_input_year"].fillna(ref_year - config.MAX_DATA_AGE)).clip(lower=0)
-    rel = 0.05 + 0.01 * age                         # 5% base + 1% per year of data age
+    # Learning-gap uncertainty depends on the age of the learning data only (LAYS/EYRS year),
+    # not on spending or GDP, which do not enter the learning gap.
+    age = (ref_year - d["lays_year"]).clip(lower=0)
+    rel = 0.05 + 0.01 * age                         # 5% base + 1% per year of learning-data age
 
     ws, ws_lo, ws_hi = d["waste_share"], (d["waste_share"] * (1 - rel)).clip(0, 1), (d["waste_share"] * (1 + rel)).clip(0, 1)
     out = pd.DataFrame({"iso3": d["iso3"].values, "entity": d["entity"].values})
@@ -69,12 +116,21 @@ def components() -> pd.DataFrame:
     sec_age = (ref_year - d["ner_secondary_f_year"]).clip(lower=0).fillna(config.MAX_DATA_AGE)
     ag = 100 - d["ner_secondary"]
     pad = 2 + 0.5 * sec_age
-    out["access_gap"], out["access_gap_lo"], out["access_gap_hi"] = ag.values, (ag - pad).clip(0, 100).values, (ag + pad).clip(0, 100).values
+    ag_lo, ag_hi = (ag - pad).clip(0, 100), (ag + pad).clip(0, 100)
+    imp = d["access_imputed"]
+    if imp.any():
+        ag_lo, ag_hi = ag_lo.where(~imp, d["access_lo_imp"]), ag_hi.where(~imp, d["access_hi_imp"])
+    out["access_gap"], out["access_gap_lo"], out["access_gap_hi"] = ag.values, ag_lo.values, ag_hi.values
+    out["access_imputed"] = imp.values
     # forecast miss (pp below SDG benchmark in 2030)
     T = config.SDG_SECONDARY_NER_TARGET
-    out["forecast_miss"] = (T - d["ner_sec_2030"]).clip(lower=0).values
-    out["forecast_miss_lo"] = (T - d["ner_sec_2030_hi"]).clip(lower=0).values
-    out["forecast_miss_hi"] = (T - d["ner_sec_2030_lo"]).clip(lower=0).values
+    f2030, f_lo, f_hi = d["ner_sec_2030"], d["ner_sec_2030_lo"], d["ner_sec_2030_hi"]
+    no_fc = f2030.isna() & imp   # no enrolment series at all: carry the imputed level forward, same interval
+    f2030, f_lo, f_hi = f2030.where(~no_fc, 100 - ag), f_lo.where(~no_fc, 100 - ag_hi), f_hi.where(~no_fc, 100 - ag_lo)
+    out["forecast_miss"] = (T - f2030).clip(lower=0).values
+    out["forecast_miss_lo"] = (T - f_hi).clip(lower=0).values
+    out["forecast_miss_hi"] = (T - f_lo).clip(lower=0).values
+    out.attrs.update(d.attrs)
 
     for c in COMPS:  # min-max scale on point values, then clip; missing -> full [0, 1]
         lo_, hi_ = _norm(out[c])
@@ -175,7 +231,7 @@ def _scale(df: pd.DataFrame, lam: float, only: int | None = None):
     return LO, HI
 
 
-def certify(df: pd.DataFrame, k: int = config.TOP_K) -> pd.DataFrame:
+def certify(df: pd.DataFrame, k: int = config.TOP_K, margins: bool = True) -> pd.DataFrame:
     LO, HI = _scale(df, 1.0)
     mid_w = np.array([np.mean(config.SCORE_COMPONENTS[c]) for c in COMPS])
     mid_w = mid_w / mid_w.sum()
@@ -203,6 +259,9 @@ def certify(df: pd.DataFrame, k: int = config.TOP_K) -> pd.DataFrame:
 
     # robustness margin for certified-in: widen all intervals by lam until the proof breaks
     df["robustness_factor"] = np.nan
+    df["settle_at_own_interval_pct"] = np.nan
+    if not margins:
+        return df
     for i in df.index[df["status"] == "certified in"]:
         lo, hi = 1.0, 8.0
         L8, H8 = _scale(df, hi)
@@ -235,6 +294,39 @@ def certify(df: pd.DataFrame, k: int = config.TOP_K) -> pd.DataFrame:
     return df
 
 
+def rank_bounds(df: pd.DataFrame) -> pd.DataFrame:
+    """Proven best and worst rank per country over all weightings and all values in the intervals.
+
+    worst_rank = smallest k with "cannot fall out of top-k" (UNSAT), found by binary search on k;
+    best_rank  = smallest k with "can enter top-k" (SAT). Each step is an exact Z3 / closed-form
+    decision, so the bounds are proven, not sampled. This is the deterministic analogue of the
+    rank confidence sets of Mogstad, Romano, Shaikh and Wilhelm (2024, Review of Economic Studies).
+    """
+    LO, HI = _scale(df, 1.0)
+    n = len(df)
+    worst, best = [], []
+    for i in range(n):
+        lo, hi = 1, n                       # worst rank: min k with not can_out(k)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if _query(LO, HI, i, mid, "out")[0]:
+                lo = mid + 1
+            else:
+                hi = mid
+        worst.append(lo)
+        lo, hi = 1, n                       # best rank: min k with can_in(k)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if _query(LO, HI, i, mid, "in")[0]:
+                hi = mid
+            else:
+                lo = mid + 1
+        best.append(lo)
+    df = df.copy()
+    df["best_rank"], df["worst_rank"] = best, worst
+    return df
+
+
 def monte_carlo_check(df: pd.DataFrame, k: int, n: int = 3000, seed: int = 0) -> dict:
     """Independent sanity check: random weights and values must never contradict a certificate."""
     rng = np.random.default_rng(seed)
@@ -261,17 +353,33 @@ def monte_carlo_check(df: pd.DataFrame, k: int, n: int = 3000, seed: int = 0) ->
 
 def build(k: int = config.TOP_K) -> pd.DataFrame:
     t0 = time.time()
-    comp = components()
-    res = certify(comp, k)
+    comp = components(impute=True)
+    res = rank_bounds(certify(comp, k))
     secs = time.time() - t0
+    for tier in (10, 20, 30):
+        record(f"m6_proven_top{tier}", int((res["worst_rank"] <= tier).sum()), "count", SRC,
+               f"Countries whose proven worst-case rank is {tier} or better")
+    top = res.sort_values("worst_rank").iloc[0]
+    record("m6_best_worst_rank", int(top["worst_rank"]), "count", SRC, "Tightest proven worst-case rank of any country")
+    record("m6_best_worst_rank_country", str(top["entity"]), "text", SRC, "Country with the tightest proven worst-case rank")
+    worst = certify(components(impute=False), k, margins=False)   # sensitivity: worst-case missing data
+    record("m6_worstcase_certified_in", int((worst["status"] == "certified in").sum()), "count", SRC,
+           "Certified-in count if every missing component may take any value in [0, 1]")
+    record("m6_worstcase_uncertain", int((worst["status"] == "uncertain").sum()), "count", SRC,
+           "Uncertain count under worst-case missing data")
+    if "impute_n" in comp.attrs:
+        record("m6_imputed_access_n", comp.attrs["impute_n"], "count", SRC,
+               "Countries whose access gap is imputed with a 90% CV+ conformal interval")
+        record("m6_impute_cv_mae_pp", comp.attrs["impute_cv_mae_pp"], "pp", SRC, "Out-of-fold MAE of the access-gap imputation model")
+        record("m6_impute_width_pp", comp.attrs["impute_interval_width_pp"], "pp", SRC, "Mean width of imputed 90% intervals")
     mc = monte_carlo_check(res, k)
     res = res.sort_values(["status", "score"], key=lambda s: s.map({"certified in": 0, "uncertain": 1, "certified out": 2}) if s.name == "status" else -s)
-    cols = ["iso3", "entity", "status", "score", "point_rank", "robustness_factor", "settle_at_own_interval_pct", "counterexample"] + \
-           [c + suf for c in COMPS for suf in ("", "_lo", "_hi")] + [c + "_missing" for c in COMPS]
+    cols = ["iso3", "entity", "status", "score", "point_rank", "best_rank", "worst_rank", "robustness_factor", "settle_at_own_interval_pct", "counterexample"] + \
+           [c + suf for c in COMPS for suf in ("", "_lo", "_hi")] + [c + "_missing" for c in COMPS] + ["access_imputed"]
     res[cols].to_parquet(config.PROCESSED / "certified.parquet", index=False)
     payload = {"k": k, "weights": config.SCORE_COMPONENTS, "solver": f"z3 {z3.get_version_string()}",
                "seconds": round(secs, 1), "monte_carlo": mc,
-               "countries": json.loads(res[cols[:7]].to_json(orient="records"))}
+               "countries": json.loads(res[cols[:9]].to_json(orient="records"))}
     (config.RESULTS / "certified_rank.json").write_text(json.dumps(payload, indent=2))
 
     n_in, n_unc = int((res["status"] == "certified in").sum()), int((res["status"] == "uncertain").sum())

@@ -16,6 +16,15 @@ Every external number in the deck carries its source and year. Fill the access d
 | World Bank WDI | Population of official secondary school age | SP.SEC.TOTL.IN | |
 | World Bank HCI | Human Capital Index | HD.HCI.OVRL | |
 
+## Where the World Bank series actually come from
+
+The World Bank API blocks automated cloud clients, so `src/fetch_edstats.py` builds the series from two vendored World Bank files, both CC BY 4.0:
+
+- `data/raw/external/edstats_2019.csv.gz`: World Bank EdStats Databank export, last updated 2020-04-21, from https://github.com/gagolews/teaching-data/tree/0a4424b1215b4f979952c3ba9450baaa79471cd2/marek
+- `data/raw/external/hci_indicators_wbopendata.csv`, `country_metadata.csv`: from the World Bank's own repository https://github.com/worldbank/LearningPoverty (commit e968f8d)
+
+Spending per student uses the UIS series `UIS.XUNIT.GDPCAP.1.FSGOV` and `UIS.XUNIT.GDPCAP.23.FSGOV` (initial government funding per student, % of GDP per capita), which EdStats carries instead of `SE.XPD.PRIM.PC.ZS` / `SE.XPD.SECO.PC.ZS`.
+
 ## Parameters taken from the literature
 
 | Parameter | Value | Source | Status |

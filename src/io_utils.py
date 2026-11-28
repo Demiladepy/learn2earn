@@ -41,7 +41,8 @@ def read_owid(path: Path) -> pd.DataFrame:
 def split_aggregates(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Countries have a 3-letter ISO code. OWID regions have no code or OWID_ codes."""
     code = df["iso3"].astype("string")
-    is_country = code.str.fullmatch(r"[A-Z]{3}").fillna(False)
+    # ISO3 countries, plus OWID's codes for places with no ISO code (Kosovo = OWID_KOS)
+    is_country = (code.str.fullmatch(r"[A-Z]{3}") | code.isin(["OWID_KOS"])).fillna(False)
     return df[is_country].copy(), df[~is_country].copy()
 
 
@@ -56,6 +57,8 @@ def _sex(name: str) -> str | None:
 
 def _level(name: str) -> str | None:
     n = _norm(name)
+    if "primary" in n and "secondary" in n:
+        return "all"  # combined count, e.g. OOS "primary and secondary school age"
     for lvl, pat in [("tertiary", r"tertiary"), ("lowersec", r"lower secondary"),
                      ("uppersec", r"upper secondary"), ("secondary", r"secondary"),
                      ("primary", r"primary")]:
@@ -112,12 +115,16 @@ def load_wb(raw_dir: Path) -> tuple[pd.DataFrame, dict]:
       long:  iso3,year,value
       wide:  the 'API_<CODE>_DS2_en_csv' download: Country Code + one column per year
     """
-    frames, meta = [], {}
+    frames, meta, loaded = [], {}, {}
     for code, short in config.WB_SERIES.items():
         hits = sorted(raw_dir.glob(f"wb_{code}.csv")) + sorted(raw_dir.glob(f"API_{code}_DS2*.csv"))
         if not hits:
             meta[code] = {"status": "missing"}
             continue
+        if short in loaded:  # an alternative code for a variable we already have
+            meta[code] = {"status": f"skipped: {short} already loaded from {loaded[short]}"}
+            continue
+        loaded[short] = code
         p = hits[0]
         if p.name.startswith("API_"):
             w = pd.read_csv(p, skiprows=4)

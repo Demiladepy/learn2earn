@@ -96,7 +96,10 @@ with tab_scen:
     st.subheader("Scenario: close part of the gap to income peers")
     who_s = st.selectbox("Country", names, key="scen_country")
     led = D["ledger"].copy()
-    led["gdp_q"] = pd.qcut(led["gdp_pc"].rank(method="first"), 5, labels=False)
+    meta = pd.read_csv(config.COUNTRY_META_FILE)[["countrycode", "incomelevelname", "regionname"]] \
+        if config.COUNTRY_META_FILE.exists() else pd.DataFrame(columns=["countrycode", "incomelevelname", "regionname"])
+    led = led.merge(meta, left_on="iso3", right_on="countrycode", how="left")
+    led["gdp_q"] = led["incomelevelname"].fillna(pd.qcut(led["gdp_pc"].rank(method="first"), 5, labels=False).astype(str))
     me = led[led["entity"] == who_s].iloc[0]
     peers = led[led["gdp_q"] == me["gdp_q"]]
     ret = D["retention"].set_index("iso3")
@@ -134,7 +137,7 @@ with tab_scen:
     new_status = "certified in" if not out_possible else ("uncertain" if in_possible else "certified out")
     st.write(f"Priority status: **{cert.loc[cert['entity'] == who_s, 'status'].iloc[0]}** today -> **{new_status}** under this scenario "
              f"(re-proved with Z3).")
-    st.caption(f"Peers: GDP-per-capita quintile ({len(peers)} countries). Learning-gap component rescaled proportionally; "
+    st.caption(f"Peers: World Bank income group '{me['gdp_q']}' ({len(peers)} countries). Learning-gap component rescaled proportionally; "
                "access gap shifted by the enrolment change.")
 
 # ------------------------------------------------------------------ method

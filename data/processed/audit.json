@@ -1,0 +1,340 @@
+{
+  "files": {
+    "lays": {
+      "file": "learning_adjusted_years.csv",
+      "raw_rows": 637,
+      "aggregate_rows_removed": 36,
+      "aggregate_entities": [
+        "Africa",
+        "Asia",
+        "Europe",
+        "European Union (27)",
+        "High-income countries",
+        "Low-income countries",
+        "Lower-middle-income countries",
+        "North America",
+        "Oceania",
+        "South America",
+        "Upper-middle-income countries"
+      ],
+      "placeholder_or_empty_rows_removed": 0,
+      "countries": 174,
+      "years": [
+        2010,
+        2017,
+        2018,
+        2020
+      ],
+      "columns": {
+        "Learning-Adjusted Years of School": "lays"
+      },
+      "over_100_flags": {}
+    },
+    "oos": {
+      "file": "out_of_school_children.csv",
+      "raw_rows": 2580,
+      "aggregate_rows_removed": 550,
+      "aggregate_entities": [
+        "Arab World (WB)",
+        "Central Europe and the Baltics (WB)",
+        "EU (27)",
+        "East Asia and the Pacific (WB)",
+        "Europe and Central Asia (WB)",
+        "Latin America and Caribbean (WB)",
+        "Middle East and North Africa (WB)",
+        "North America (WB)",
+        "South Asia (WB)",
+        "Sub-Saharan Africa (WB)",
+        "World"
+      ],
+      "placeholder_or_empty_rows_removed": 0,
+      "countries": 181,
+      "years": [
+        1970,
+        1971,
+        1972,
+        1973,
+        1974,
+        1975,
+        1976,
+        1977,
+        1978,
+        1979,
+        1980,
+        1981,
+        1982,
+        1983,
+        1984,
+        1985,
+        1986,
+        1987,
+        1988,
+        1989,
+        1990,
+        1991,
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019
+      ],
+      "columns": {
+        "Out-of-school children, adolescents and youth of primary and secondary school age, male (number)": "oos_all_m",
+        "Out-of-school children, adolescents and youth of primary and secondary school age, female (number)": "oos_all_f"
+      },
+      "over_100_flags": {}
+    },
+    "gender": {
+      "file": "gender_edu_gap.csv",
+      "raw_rows": 9228,
+      "aggregate_rows_removed": 735,
+      "aggregate_entities": [
+        "Africa",
+        "Asia",
+        "East Asia and Pacific (WB)",
+        "Europe",
+        "Europe and Central Asia (WB)",
+        "European Union (27)",
+        "High-income countries",
+        "Latin America and Caribbean (WB)",
+        "Low-income countries",
+        "Lower-middle-income countries",
+        "Middle East and North Africa (WB)",
+        "Middle-income countries",
+        "North America",
+        "North America (WB)",
+        "Oceania",
+        "South America",
+        "South Asia (WB)",
+        "Sub-Saharan Africa (WB)",
+        "Upper-middle-income countries",
+        "World"
+      ],
+      "placeholder_or_empty_rows_removed": 3330,
+      "countries": 207,
+      "years": [
+        1970,
+        1975,
+        1980,
+        1985,
+        1986,
+        1987,
+        1988,
+        1989,
+        1990,
+        1991,
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021
+      ],
+      "columns": {
+        "Combined gross enrolment ratio for tertiary education, female": "ger_tertiary_f",
+        "Combined gross enrolment ratio for tertiary education, male": "ger_tertiary_m",
+        "Combined total net enrolment rate, secondary, male": "ner_secondary_m",
+        "Combined total net enrolment rate, secondary, female": "ner_secondary_f",
+        "Combined total net enrolment rate, primary, female": "ner_primary_f",
+        "Combined total net enrolment rate, primary, male": "ner_primary_m"
+      },
+      "over_100_flags": {
+        "ger_tertiary_f": 110,
+        "ger_tertiary_m": 37
+      }
+    },
+    "basic": {
+      "file": "basic_edu_share.csv",
+      "raw_rows": 468,
+      "aggregate_rows_removed": 136,
+      "aggregate_entities": [
+        "East Asia (OECD)",
+        "Eastern Europe (OECD)",
+        "Latin America and Caribbean (OECD)",
+        "Middle East and North Africa (OECD)",
+        "South and South-East Asia (OECD)",
+        "Sub-Sahara Africa (OECD)",
+        "Western Europe (OECD)",
+        "Western Offshoots (OECD)",
+        "World"
+      ],
+      "placeholder_or_empty_rows_removed": 0,
+      "countries": 166,
+      "years": [
+        2015,
+        2020
+      ],
+      "columns": {
+        "Share of population with no formal education, 1820-2020": "share_no_edu",
+        "Share of population with some formal education, 1820-2020": "share_some_edu"
+      },
+      "over_100_flags": {}
+    }
+  },
+  "built": "2026-11-28T17:12",
+  "world_bank": {
+    "HD.HCI.EYRS": {
+      "status": "ok",
+      "file": "wb_HD.HCI.EYRS.csv",
+      "rows": 331,
+      "countries": 174,
+      "years": "2017-2020"
+    },
+    "SE.XPD.PRIM.PC.ZS": {
+      "status": "missing"
+    },
+    "SE.XPD.SECO.PC.ZS": {
+      "status": "missing"
+    },
+    "NY.GDP.PCAP.CD": {
+      "status": "ok",
+      "file": "wb_NY.GDP.PCAP.CD.csv",
+      "rows": 2031,
+      "countries": 232,
+      "years": "2010-2018"
+    },
+    "SP.PRM.TOTL.IN": {
+      "status": "ok",
+      "file": "wb_SP.PRM.TOTL.IN.csv",
+      "rows": 2359,
+      "countries": 246,
+      "years": "2010-2019"
+    },
+    "SP.SEC.TOTL.IN": {
+      "status": "ok",
+      "file": "wb_SP.SEC.TOTL.IN.csv",
+      "rows": 2379,
+      "countries": 246,
+      "years": "2010-2019"
+    },
+    "HD.HCI.OVRL": {
+      "status": "ok",
+      "file": "wb_HD.HCI.OVRL.csv",
+      "rows": 331,
+      "countries": 174,
+      "years": "2017-2020"
+    },
+    "UIS.XUNIT.GDPCAP.1.FSGOV": {
+      "status": "ok",
+      "file": "wb_UIS.XUNIT.GDPCAP.1.FSGOV.csv",
+      "rows": 709,
+      "countries": 152,
+      "years": "2010-2018"
+    },
+    "UIS.XUNIT.GDPCAP.23.FSGOV": {
+      "status": "ok",
+      "file": "wb_UIS.XUNIT.GDPCAP.23.FSGOV.csv",
+      "rows": 640,
+      "countries": 144,
+      "years": "2010-2018"
+    },
+    "HD.HCI.EYRS.FE": {
+      "status": "ok",
+      "file": "wb_HD.HCI.EYRS.FE.csv",
+      "rows": 306,
+      "countries": 170,
+      "years": "2017-2020"
+    },
+    "HD.HCI.EYRS.MA": {
+      "status": "ok",
+      "file": "wb_HD.HCI.EYRS.MA.csv",
+      "rows": 305,
+      "countries": 170,
+      "years": "2017-2020"
+    },
+    "HD.HCI.HLOS": {
+      "status": "ok",
+      "file": "wb_HD.HCI.HLOS.csv",
+      "rows": 331,
+      "countries": 174,
+      "years": "2017-2020"
+    },
+    "HD.HCI.HLOS.FE": {
+      "status": "ok",
+      "file": "wb_HD.HCI.HLOS.FE.csv",
+      "rows": 301,
+      "countries": 159,
+      "years": "2017-2020"
+    },
+    "HD.HCI.HLOS.MA": {
+      "status": "ok",
+      "file": "wb_HD.HCI.HLOS.MA.csv",
+      "rows": 301,
+      "countries": 159,
+      "years": "2017-2020"
+    }
+  },
+  "coverage_share": {
+    "lays": 0.833,
+    "oos_all_m": 0.866,
+    "oos_all_f": 0.861,
+    "ger_tertiary_f": 0.957,
+    "ger_tertiary_m": 0.957,
+    "ner_secondary_m": 0.914,
+    "ner_secondary_f": 0.914,
+    "ner_primary_f": 0.923,
+    "ner_primary_m": 0.923,
+    "share_no_edu": 0.794,
+    "share_some_edu": 0.794,
+    "eyrs": 0.828,
+    "eyrs_f": 0.809,
+    "eyrs_m": 0.809,
+    "gdp_pc": 0.943,
+    "hci": 0.828,
+    "hlo": 0.828,
+    "hlo_f": 0.756,
+    "hlo_m": 0.756,
+    "pop_prim": 0.947,
+    "pop_seco": 0.947,
+    "xpd_prim": 0.718,
+    "xpd_seco": 0.679
+  },
+  "n_countries": 209
+}
