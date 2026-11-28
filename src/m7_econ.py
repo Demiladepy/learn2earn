@@ -30,6 +30,10 @@ def build() -> pd.DataFrame:
            "Median future productivity shortfall per child from unlearned school years")
     record("econ_total_future_gdp_at_stake_usd", float(ok["future_gdp_at_stake_usd"].sum()), "USD", SRC,
            "Annual output forgone once today's school-age children work, summed over countries")
+    alt = 1 - np.exp(-config.RETURN_PER_YEAR_SENSITIVITY * ok["lost_years"])
+    record("econ_total_future_gdp_at_stake_usd_hi", float((alt * ok["gdp_pc"] * ok["school_age_pop"]).sum()), "USD",
+           SRC.replace(f"{config.RETURN_PER_YEAR:.0%}", f"{config.RETURN_PER_YEAR_SENSITIVITY:.1%}"),
+           "Sensitivity: same calculation with the literature-average return of 10.1% per school year")
     f, ax = plots.fig(figsize=(6.4, 4.2))
     top = ok.nlargest(15, "future_gdp_at_stake_usd").iloc[::-1]
     ax.barh(top["entity"], top["future_gdp_at_stake_usd"] / 1e9, color=plots.ACCENT)

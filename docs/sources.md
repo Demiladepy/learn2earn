@@ -29,7 +29,7 @@ Spending per student uses the UIS series `UIS.XUNIT.GDPCAP.1.FSGOV` and `UIS.XUN
 
 | Parameter | Value | Source | Status |
 |---|---|---|---|
-| Return to one year of school (HCI) | 0.08 | Kraay (2018), *Methodology for a World Bank Human Capital Index*, Policy Research Working Paper 8593 | **VERIFY against the PDF before the deck uses it** |
+| Return to one year of school (HCI) | 0.08 | Kraay (2018), *Methodology for a World Bank Human Capital Index*, Policy Research Working Paper 8593 | Verified 2026-11-28: HCI uses 8% for all countries and levels, at the low end of the literature (HCI 2020 update; World Bank HCI guide). Sensitivity uses the literature average, 10.1%. |
 
 ## Team choices (not from a source; stated on slides)
 

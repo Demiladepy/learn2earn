@@ -49,7 +49,8 @@ if SYN:
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Public spend producing no learning, per year", M.get("ledger_total_usd_annual", {}).get("display", "n/a"))
 c2.metric("Median share of schooling without learning", M.get("median_waste_share_pct", {}).get("display", "n/a"))
-c3.metric(f"Countries proven in the top {k}", M.get("m6_certified_in", {}).get("display", "n/a"))
+c3.metric("Countries proven in the top 20", M.get("m6_proven_top20", {}).get("display", "n/a"),
+          help="Top 20 for every allowed weighting and every data value in its uncertainty range (Z3 proof)")
 c4.metric("Countries off track for 2030", M.get("m4_countries_off_track", {}).get("display", "n/a"))
 
 tab_rank, tab_country, tab_scen, tab_method = st.tabs(["Certified ranking", "Country view", "Scenario", "Method"])
@@ -59,8 +60,11 @@ with tab_rank:
     st.subheader(f"Where to act first: top {k}, proven under uncertainty")
     st.write("**Certified in**: in the top list for every allowed weighting and every value in its uncertainty range. "
              "**Uncertain**: depends on data or weights. **Certified out**: cannot reach the list.")
-    show = cert[["entity", "status", "score", "point_rank", "robustness_factor", "settle_at_own_interval_pct"]].rename(columns={
+    st.image(str(config.FIGURES / "m6_rank_bounds.png"), use_container_width=True)
+    rank_cols = [c for c in ("best_rank", "worst_rank") if c in cert]
+    show = cert[["entity", "status", "score", "point_rank", *rank_cols, "robustness_factor", "settle_at_own_interval_pct"]].rename(columns={
         "entity": "Country", "status": "Status", "score": "Score (mid weights)", "point_rank": "Point rank",
+        "best_rank": "Proven best rank", "worst_rank": "Proven worst rank",
         "robustness_factor": "Robustness (x wider intervals)", "settle_at_own_interval_pct": "Settles if own interval shrinks to (%)"})
     status_filter = st.multiselect("Show", ["certified in", "uncertain", "certified out"], default=["certified in", "uncertain"])
     st.dataframe(show[show["Status"].isin(status_filter)].sort_values("Point rank"), hide_index=True, use_container_width=True)
@@ -81,7 +85,11 @@ with tab_country:
     b.metric("Type", str(T.get("type", "n/a")))
     c.metric("Secondary net enrolment, latest", f"{F.get('y0', np.nan):.0f}%")
     c.metric("2030 forecast", f"{F.get('ner_sec_2030', np.nan):.0f}% ({F.get('ner_sec_2030_lo', np.nan):.0f}-{F.get('ner_sec_2030_hi', np.nan):.0f})")
-    c.metric("Priority status", f"{C.get('status', 'n/a')} (point rank {int(C.get('point_rank', 0))})")
+    if "worst_rank" in C and C.get("worst_rank") == C.get("worst_rank"):
+        c.metric("Proven priority rank", f"{int(C['best_rank'])} to {int(C['worst_rank'])}",
+                 help=f"Rank at mid weights: {int(C.get('point_rank', 0))}. Bounds hold for every allowed weighting and data value.")
+    else:
+        c.metric("Priority status", f"{C.get('status', 'n/a')} (point rank {int(C.get('point_rank', 0))})")
     st.info(f"**Recommended fix:** {T.get('intervention', 'n/a')}")
     gap = pd.DataFrame({"Sex": ["Girls", "Boys"], "Primary": [R.get("ner_primary_f"), R.get("ner_primary_m")],
                         "Secondary": [R.get("ner_secondary_f"), R.get("ner_secondary_m")]}).melt("Sex", var_name="Level", value_name="Net enrolment %")

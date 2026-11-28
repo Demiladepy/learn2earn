@@ -72,6 +72,14 @@ pip install -r requirements.txt
    streamlit run app/app.py
    ```
 5. Notebooks `notebooks/01_audit` to `07_verify` walk through each module in order.
+6. Tests (property tests of the Z3 decision procedure against sampling and an LP solver):
+   ```bash
+   python -m pytest tests -q
+   ```
+7. Claim check before submitting the deck or paper (fails on any number not in `results/metrics.json`):
+   ```bash
+   python check_claims.py paper/lroi_paper.tex
+   ```
 
 To test the pipeline without the real data: `python -m tests.make_fixtures /tmp/fx && python run_all.py --raw-dir /tmp/fx`. The fixture is synthetic; the app shows a warning banner when it is loaded.
 

@@ -231,66 +231,117 @@ def _scale(df: pd.DataFrame, lam: float, only: int | None = None):
     return LO, HI
 
 
+# ---------------------------------------------------------------- parallel driver
+# Every country's proof is independent, so the per-country loops run in a process pool.
+# Workers read the shared arrays from _G (inherited via fork), so nothing large is pickled.
+_G: dict = {}
+
+
+def _pmap(fn, items, **shared):
+    import multiprocessing as mp
+    import os
+    _G.clear(); _G.update(shared)
+    items = list(items)
+    procs = min(len(items), os.cpu_count() or 1)
+    if procs <= 1:
+        return [fn(i) for i in items]
+    with mp.get_context("fork").Pool(procs) as pool:
+        return pool.map(fn, items, chunksize=max(1, len(items) // (procs * 4)))
+
+
+def _status_one(i):
+    LO, HI, k, names = _G["LO"], _G["HI"], _G["k"], _G["names"]
+    can_out, w_out = _query(LO, HI, i, k, "out")
+    if not can_out:
+        return "certified in", None
+    can_in, _ = _query(LO, HI, i, k, "in")
+    if not can_in:
+        return "certified out", None
+    if w_out is None:  # settled in closed form; ask Z3 for an explicit witness weighting
+        w_out = _witness(LO, HI, i, k)
+    beaters = [names[j] for j in range(len(names)) if j != i and (HI[j] - LO[i]) @ w_out > 0]
+    return "uncertain", json.dumps({"weights": dict(zip(COMPS, np.round(w_out, 3).tolist())), "outranked_by": beaters[:k]})
+
+
+def _robust_one(i):
+    df, k = _G["df"], _G["k"]
+    lo, hi = 1.0, 8.0
+    L8, H8 = _scale(df, hi)
+    if not _query(L8, H8, i, k, "out")[0]:
+        return hi
+    for _ in range(8):
+        mid = (lo + hi) / 2
+        L_, H_ = _scale(df, mid)
+        if _query(L_, H_, i, k, "out")[0]:
+            hi = mid
+        else:
+            lo = mid
+    return round(lo, 2)
+
+
+def _own(df, LO, HI, i, lam):
+    L_, H_ = _scale(df, lam, only=i)
+    mask = np.arange(len(df))[:, None] == i
+    return np.where(mask, L_, LO), np.where(mask, H_, HI)
+
+
+def _settle_one(i):
+    df, LO, HI, k = _G["df"], _G["LO"], _G["HI"], _G["k"]
+    L0, H0 = _own(df, LO, HI, i, 0.0)
+    if _query(L0, H0, i, k, "out")[0] and _query(L0, H0, i, k, "in")[0]:
+        return np.nan  # cannot be settled by own data alone; neighbours' data matter too
+    lo, hi = 0.0, 1.0
+    for _ in range(7):
+        mid = (lo + hi) / 2
+        L_, H_ = _own(df, LO, HI, i, mid)
+        settled = not _query(L_, H_, i, k, "out")[0] or not _query(L_, H_, i, k, "in")[0]
+        lo, hi = (mid, hi) if settled else (lo, mid)
+    return round(100 * lo)
+
+
+def _rank_one(i):
+    LO, HI, n = _G["LO"], _G["HI"], _G["LO"].shape[0]
+    lo, hi = 1, n                       # worst rank: min k with not can_out(k)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if _query(LO, HI, i, mid, "out")[0]:
+            lo = mid + 1
+        else:
+            hi = mid
+    worst = lo
+    lo, hi = 1, n                       # best rank: min k with can_in(k)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if _query(LO, HI, i, mid, "in")[0]:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo, worst
+
+
 def certify(df: pd.DataFrame, k: int = config.TOP_K, margins: bool = True) -> pd.DataFrame:
+    df = df.reset_index(drop=True).copy()
     LO, HI = _scale(df, 1.0)
     mid_w = np.array([np.mean(config.SCORE_COMPONENTS[c]) for c in COMPS])
     mid_w = mid_w / mid_w.sum()
-    df = df.copy()
     df["score"] = df[COMPS].to_numpy() @ mid_w
     df["score_lo_mid_w"], df["score_hi_mid_w"] = LO @ mid_w, HI @ mid_w
     df["point_rank"] = df["score"].rank(ascending=False, method="first").astype(int)
 
-    status, cex = [], []
-    for i in range(len(df)):
-        can_out, w_out = _query(LO, HI, i, k, "out")
-        if not can_out:
-            status.append("certified in"); cex.append(None); continue
-        can_in, _ = _query(LO, HI, i, k, "in")
-        status.append("uncertain" if can_in else "certified out")
-        if can_in and w_out is None:  # settled in closed form; any feasible weighting is a witness
-            w_out = _witness(LO, HI, i, k)
-        if can_in:  # counterexample: the weights and the countries that push i out
-            beaters = [df.loc[j, "entity"] for j in range(len(df)) if j != i and (HI[j] - LO[i]) @ w_out > 0]
-            cex.append({"weights": dict(zip(COMPS, np.round(w_out, 3).tolist())),
-                        "outranked_by": beaters[:k]})
-        else:
-            cex.append(None)
-    df["status"], df["counterexample"] = status, [json.dumps(c) if c else None for c in cex]
-
-    # robustness margin for certified-in: widen all intervals by lam until the proof breaks
+    res = _pmap(_status_one, range(len(df)), LO=LO, HI=HI, k=k, names=df["entity"].tolist())
+    df["status"], df["counterexample"] = [r[0] for r in res], [r[1] for r in res]
     df["robustness_factor"] = np.nan
     df["settle_at_own_interval_pct"] = np.nan
     if not margins:
         return df
-    for i in df.index[df["status"] == "certified in"]:
-        lo, hi = 1.0, 8.0
-        L8, H8 = _scale(df, hi)
-        if not _query(L8, H8, i, k, "out")[0]:
-            df.loc[i, "robustness_factor"] = hi; continue
-        for _ in range(8):
-            mid = (lo + hi) / 2
-            L_, H_ = _scale(df, mid)
-            if _query(L_, H_, i, k, "out")[0]:
-                hi = mid
-            else:
-                lo = mid
-        df.loc[i, "robustness_factor"] = round(lo, 2)
-
+    # robustness margin for certified-in: widen all intervals by lam until the proof breaks
+    idx = df.index[df["status"] == "certified in"].tolist()
+    if idx:
+        df.loc[idx, "robustness_factor"] = _pmap(_robust_one, idx, df=df, k=k)
     # data improvement for uncertain: shrink own interval until status settles
-    df["settle_at_own_interval_pct"] = np.nan
-    for i in df.index[df["status"] == "uncertain"]:
-        L0, H0 = _scale(df, 0.0, only=i)
-        L0, H0 = np.where(np.arange(len(df))[:, None] == i, L0, LO), np.where(np.arange(len(df))[:, None] == i, H0, HI)
-        if _query(L0, H0, i, k, "out")[0] and _query(L0, H0, i, k, "in")[0]:
-            continue  # cannot be settled by own data alone; neighbours' data matter too
-        lo, hi = 0.0, 1.0
-        for _ in range(7):
-            mid = (lo + hi) / 2
-            L_, H_ = _scale(df, mid, only=i)
-            L_, H_ = np.where(np.arange(len(df))[:, None] == i, L_, LO), np.where(np.arange(len(df))[:, None] == i, H_, HI)
-            settled = not _query(L_, H_, i, k, "out")[0] or not _query(L_, H_, i, k, "in")[0]
-            lo, hi = (mid, hi) if settled else (lo, mid)
-        df.loc[i, "settle_at_own_interval_pct"] = round(100 * lo)
+    idx = df.index[df["status"] == "uncertain"].tolist()
+    if idx:
+        df.loc[idx, "settle_at_own_interval_pct"] = _pmap(_settle_one, idx, df=df, LO=LO, HI=HI, k=k)
     return df
 
 
@@ -302,28 +353,10 @@ def rank_bounds(df: pd.DataFrame) -> pd.DataFrame:
     decision, so the bounds are proven, not sampled. This is the deterministic analogue of the
     rank confidence sets of Mogstad, Romano, Shaikh and Wilhelm (2024, Review of Economic Studies).
     """
+    df = df.reset_index(drop=True).copy()
     LO, HI = _scale(df, 1.0)
-    n = len(df)
-    worst, best = [], []
-    for i in range(n):
-        lo, hi = 1, n                       # worst rank: min k with not can_out(k)
-        while lo < hi:
-            mid = (lo + hi) // 2
-            if _query(LO, HI, i, mid, "out")[0]:
-                lo = mid + 1
-            else:
-                hi = mid
-        worst.append(lo)
-        lo, hi = 1, n                       # best rank: min k with can_in(k)
-        while lo < hi:
-            mid = (lo + hi) // 2
-            if _query(LO, HI, i, mid, "in")[0]:
-                hi = mid
-            else:
-                lo = mid + 1
-        best.append(lo)
-    df = df.copy()
-    df["best_rank"], df["worst_rank"] = best, worst
+    res = _pmap(_rank_one, range(len(df)), LO=LO, HI=HI)
+    df["best_rank"], df["worst_rank"] = [r[0] for r in res], [r[1] for r in res]
     return df
 
 
@@ -395,6 +428,7 @@ def build(k: int = config.TOP_K) -> pd.DataFrame:
     record("m6_solver_seconds", round(secs, 1), "s", SRC, "Wall time of all Z3 proofs")
     write_proof_report(res, payload)
     figures(res, k)
+    rank_figure(res)
     return res
 
 
@@ -447,3 +481,24 @@ if __name__ == "__main__":
     r = build()
     print(r[["entity", "status", "score", "point_rank", "robustness_factor", "settle_at_own_interval_pct"]].head(25).to_string())
     print(json.loads((config.RESULTS / "certified_rank.json").read_text())["monte_carlo"])
+
+
+def rank_figure(res: pd.DataFrame, n_show: int = 25) -> None:
+    """Proven rank range per country: the bar spans every rank the country can take."""
+    d = res.sort_values(["worst_rank", "point_rank"]).head(n_show).iloc[::-1]
+    y = np.arange(len(d))
+    f, ax = plots.fig(figsize=(6.4, 5.4))
+    tight = d["worst_rank"] <= 20
+    ax.hlines(y, d["best_rank"], d["worst_rank"], color=np.where(tight, plots.ACCENT, plots.MUTED), lw=6)
+    ax.scatter(d["point_rank"], y, color="#222222", s=14, zorder=3, label="Rank at mid weights")
+    for x, lab in [(10, "top 10"), (20, "top 20")]:
+        ax.axvline(x + 0.5, color="#999999", lw=1, ls="--")
+        ax.text(x + 0.8, len(d) - 0.6, lab, fontsize=8, color="#666666")
+    ax.set_yticks(y, d["entity"])
+    ax.set_xlim(0, d["worst_rank"].max() + 2)
+    ax.set_xlabel("Proven rank range over all allowed weights and data uncertainty (1 = highest priority)")
+    ax.legend(loc="upper right", fontsize=8)
+    ax.grid(axis="y", visible=False)
+    n20 = int((res["worst_rank"] <= 20).sum())
+    plots.save(f, "m6_rank_bounds", SRC + "; bounds proven per country",
+               f"Proven rank ranges: only {n20} countries are top 20 in every scenario")

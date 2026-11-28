@@ -65,10 +65,11 @@ MAX_DATA_AGE = 8
 SDG_SECONDARY_NER_TARGET = 90.0
 FORECAST_YEAR = 2030
 
-# M7: Human Capital Index conversion. Each additional year of school is
-# associated with ~8% higher earnings (Kraay 2018, HCI methodology note).
-# VERIFY against the HCI methodology PDF before the deck uses it.
+# M7: Human Capital Index conversion. The HCI uses a return of 8% per year of school for all
+# countries and levels, deliberately at the low end of the literature (Kraay 2018; HCI 2020 update).
+# Verified 2026-11-28. Sensitivity: the literature's average return, 10.1% (World Bank HCI guide).
 RETURN_PER_YEAR = 0.08
+RETURN_PER_YEAR_SENSITIVITY = 0.101
 
 # M6: priority score components and weight ranges (weights sum to 1).
 # Ranges encode that the team does not claim one "right" weighting;

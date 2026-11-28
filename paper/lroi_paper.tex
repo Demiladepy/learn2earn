@@ -156,10 +156,16 @@ mainly an access gap, \M{typology_n_quality_first} mainly a learning gap, and \M
 (Figure~\ref{fig:rank}, left).
 
 \paragraph{Certified ranking.} No country is provably in the top \M{m6_k}: around twenty high-need countries are close
-enough that admissible weights reorder them. Rank bounds are informative nonetheless. \M{m6_proven_top20} countries
+enough that admissible weights reorder them. Rank bounds are informative nonetheless (Figure~\ref{fig:bounds}). \M{m6_proven_top20} countries
 are provably in the top 20 and \M{m6_proven_top30} in the top 30; the tightest worst-case rank is \M{m6_best_worst_rank}
 (\M{m6_best_worst_rank_country}). Under worst-case treatment of missing data instead of conformal imputation, the number
 of uncertain countries rises from \M{m6_uncertain} to \M{m6_worstcase_uncertain}, which quantifies the value of filling data gaps.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.8\linewidth]{m6_rank_bounds.pdf}
+\caption{Proven rank ranges. Each bar spans every rank the country can take for some admissible weighting and some
+data values inside its intervals; the dot is the rank at mid-range weights. Bounds are decided exactly by Z3.}\label{fig:bounds}
+\end{figure}
 
 \begin{figure}[t]
 \centering
@@ -170,7 +176,8 @@ of uncertain countries rises from \M{m6_uncertain} to \M{m6_worstcase_uncertain}
 
 \paragraph{Economic cost.} Inside the HCI framework, unlearned years imply a median future productivity shortfall of
 \M{econ_median_shortfall_pct} per child, or \M{econ_total_future_gdp_at_stake_usd} of annual output once today's
-school-age children work.
+school-age children work. This uses the HCI's return of 8\% per school year, which is deliberately at the low end of the
+literature \citep{kraay2018}; with the literature-average return of 10.1\%, the figure is \M{econ_total_future_gdp_at_stake_usd_hi}.
 
 \section{Limitations}
 LAYS exists for few years, and the HCI uses the latest available test per country, so learning data can be several years

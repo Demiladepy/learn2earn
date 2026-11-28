@@ -24,6 +24,7 @@ METRICS = ROOT / "results" / "metrics.json"
 ALLOW = {str(y) for y in range(1800, 2036)} | {"4", "4.1", "12", "2", "3", "1", "10", "0", "100", "90",
                                           "80%",   # forecast interval level, a method parameter
                                           "625",   # HCI test-score benchmark (Kraay 2018), a definition
+                                          "8%", "10.1%",  # cited return per school year and its literature-average sensitivity
                                           "15", "20", "30"}  # chart sizes and rank tiers: definitions, not claims
 NUM = re.compile(r"(?<![\w.])\$?\d(?:[\d,]*\d)?(?:\.\d+)?%?(?:\s(?:million|billion|trillion))?")
 
