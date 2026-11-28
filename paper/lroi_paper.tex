@@ -125,7 +125,7 @@ check over random weights and values never contradicts a certificate.
 \M{ledger_top10_share_pct} of it, led by \M{ledger_top_country}. Absolute dollars track spending, so they point at
 high-income systems; for targeting we use learning and access shortfalls instead (Figure~\ref{fig:ledger}).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{m2_access_vs_learning.pdf}\end{subfigure}\hfill
 \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{m2_ledger_top15.pdf}\end{subfigure}
@@ -143,7 +143,7 @@ for the trend baseline. Raw quantile bands under-cover (\M{m4_interval_coverage_
 calibration brings coverage to \M{m4_interval_coverage_pct}. \M{m4_countries_off_track} countries are below the benchmark
 even at the upper end of their interval (Figure~\ref{fig:forecast}).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \begin{subfigure}{0.55\linewidth}\includegraphics[width=\linewidth]{m4_who_misses_2030.pdf}\end{subfigure}\hfill
 \begin{subfigure}{0.43\linewidth}\includegraphics[width=\linewidth]{m4_shap_drivers.pdf}\end{subfigure}
@@ -161,13 +161,13 @@ are provably in the top 20 and \M{m6_proven_top30} in the top 30; the tightest w
 (\M{m6_best_worst_rank_country}). Under worst-case treatment of missing data instead of conformal imputation, the number
 of uncertain countries rises from \M{m6_uncertain} to \M{m6_worstcase_uncertain}, which quantifies the value of filling data gaps.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering\includegraphics[width=0.8\linewidth]{m6_rank_bounds.pdf}
 \caption{Proven rank ranges. Each bar spans every rank the country can take for some admissible weighting and some
 data values inside its intervals; the dot is the rank at mid-range weights. Bounds are decided exactly by Z3.}\label{fig:bounds}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{m5_typology.pdf}\end{subfigure}\hfill
 \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{m6_certified_rank.pdf}\end{subfigure}
@@ -190,6 +190,7 @@ intervention; the typology maps constraints to plausible levers, to be tested.
 All code, data provenance and a claim checker are public. \texttt{python run\_all.py} rebuilds every number in this paper
 from raw files; \texttt{check\_claims.py} fails if any number in the paper or deck differs from \texttt{metrics.json}.
 
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{refs}
 \end{document}

@@ -19,7 +19,7 @@
     ]
   },
   "solver": "z3 5.4.1",
-  "seconds": 576.3,
+  "seconds": 173.9,
   "monte_carlo": {
     "samples": 3000,
     "certified_out_seen_in_top_k": 0,

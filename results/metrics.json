@@ -32,6 +32,14 @@
     "display": "$2.7 trillion"
   },
   {
+    "name": "econ_total_future_gdp_at_stake_usd_hi",
+    "value": 3263350349368.852,
+    "unit": "USD",
+    "source": "World Bank HCI methodology (return 10.1% per school year), WDI GDP per capita; team calculation",
+    "method": "Sensitivity: same calculation with the literature-average return of 10.1% per school year",
+    "display": "$3.3 trillion"
+  },
+  {
     "name": "lays_check_countries",
     "value": 173,
     "unit": "count",
@@ -249,11 +257,11 @@
   },
   {
     "name": "m6_solver_seconds",
-    "value": 576.3,
+    "value": 173.9,
     "unit": "s",
     "source": "Team calculation from M2-M4 outputs; proof by Z3 SMT solver",
     "method": "Wall time of all Z3 proofs",
-    "display": "576.3"
+    "display": "173.9"
   },
   {
     "name": "m6_uncertain",
