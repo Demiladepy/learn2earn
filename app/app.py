@@ -19,8 +19,12 @@ sys.path.insert(0, str(ROOT))
 from src import config  # noqa: E402
 from src.m6_certify import COMPS, _query, _scale  # noqa: E402
 from src.m10_roi import BEST_BUY_COST_PER_LAYS, EVIDENCE, MATERIALS_NOTE  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ui  # noqa: E402
 
-st.set_page_config(page_title="LROI: Learning Return on Investment", page_icon=":books:", layout="wide")
+st.set_page_config(page_title="LROI: Learning Return on Investment", page_icon=":books:", layout="wide",
+                   initial_sidebar_state="collapsed")
+ui.inject_css()
 P = config.PROCESSED
 
 
@@ -53,28 +57,84 @@ def num(v, spec: str, pre: str = "", post: str = "", scale: float = 1.0) -> str:
     return "n/a" if v != v else f"{pre}{v / scale:{spec}}{post}"
 k = config.TOP_K
 
-st.title("Learning Return on Investment")
-st.caption("Where education spending stops producing learning, what it costs, and which countries to target first, proven.")
-st.caption("Team Oyster: Demilade Ayeku, Noah Folakemi Oyebola, Ayooluwa Osisanwo. 10Alytics Global Hackathon 2026, Education Track. "
-           "[Code and data](https://github.com/Demiladepy/learn2earn)")
+def mv(name: str) -> str:
+    return M.get(name, {}).get("display") or "n/a"
+
+
+ui.hero(mv("ledger_total_usd_annual"),
+        "Demilade Ayeku · Noah Folakemi Oyebola · Ayooluwa Osisanwo &nbsp;·&nbsp; "
+        "<a href='https://github.com/Demiladepy/learn2earn' target='_blank'>Code, data and paper</a>")
 if SYN:
     st.warning("Running on a synthetic test fixture. These numbers are not findings.")
+ui.kpis([
+    (mv("median_waste_share_pct"), "of school time produces no measured learning in the median country"),
+    (f"{mv('roi_median_multiple_lmic')}×", f"what today's spending pays for a year of learning vs the best programmes ({mv('roi_median_bau_cost_per_lays_lmic_usd')} vs {mv('roi_best_buy_cost_per_lays_usd')})"),
+    (f"{mv('m4_countries_off_track')} of {mv('m4_countries_forecast')}", "countries miss the 2030 secondary-enrolment benchmark even at the optimistic end"),
+    (mv("m6_proven_top20"), "countries proven top-20 priorities under every weighting and data scenario"),
+])
 
-c1, c2, c3, c4 = st.columns(4)
-c1.metric("Public spend producing no learning, per year", M.get("ledger_total_usd_annual", {}).get("display", "n/a"))
-c2.metric("Median share of schooling without learning", M.get("median_waste_share_pct", {}).get("display", "n/a"))
-c3.metric("Countries proven in the top 20", M.get("m6_proven_top20", {}).get("display", "n/a"),
-          help="Top 20 for every allowed weighting and every data value in its uncertainty range (Z3 proof)")
-c4.metric("Countries off track for 2030", M.get("m4_countries_off_track", {}).get("display", "n/a"))
+meta = pd.read_csv(config.COUNTRY_META_FILE)[["countrycode", "incomelevelname", "regionname"]] \
+    if config.COUNTRY_META_FILE.exists() else pd.DataFrame(columns=["countrycode", "incomelevelname", "regionname"])
+base = (D["ledger"][["iso3", "entity", "eyrs", "lays", "waste_share", "school_age_pop"]]
+        .merge(D["typology"][["iso3", "type"]], on="iso3", how="left"))
 
-tab_rank, tab_country, tab_scen, tab_method = st.tabs(["Certified ranking", "Country view", "Scenario", "Method"])
+tab_story, tab_rank, tab_country, tab_scen, tab_method = st.tabs(
+    ["The story", "Where to act first", "Country profile", "Scenario lab", "Method & data"])
+
+# ------------------------------------------------------------------ story
+with tab_story:
+    ui.finding("Finding 1 · The learning gap",
+               f"In the median country, {mv('median_waste_share_pct')} of school time produces no measured learning",
+               "Expected years of school count how long children stay in school; learning-adjusted years count what they learn, "
+               "against an international benchmark. The darker the country, the more of its schooling is lost.")
+    ui.show(ui.world_map(base))
+    ui.source("World Bank Human Capital Index 2020 (expected and learning-adjusted years of school); team calculation")
+
+    ui.finding("Finding 2 · Access is not learning",
+               "Countries with similar years in school get very different learning from them",
+               "Each bubble is a country, sized by its school-age population. On the dotted line every school year becomes a year "
+               "of learning; the distance below it is schooling that does not. Colour shows the country type and its fix.")
+    ui.show(ui.access_vs_learning(base))
+    ui.source("World Bank HCI 2020; case files; typology by team (median split on access gap and learning gap)")
+
+    ui.finding("Finding 3 · The return on the next dollar",
+               f"Today's spending pays {mv('roi_median_multiple_lmic')}× the best-buy price for a year of learning",
+               f"Public cost of one learning-adjusted year in the 25 largest low and lower-middle income school systems, against "
+               f"about {mv('roi_best_buy_cost_per_lays_usd')} for programmes such as targeted instruction and structured lesson plans. "
+               "This compares a system's average cost with a programme's marginal cost: it shows where the next dollar buys more.")
+    ui.show(ui.cost_per_lays(D["roi"][D["roi"]["incomelevelname"].isin(["Low income", "Lower middle income"])], BEST_BUY_COST_PER_LAYS))
+    ui.source("World Bank EdStats and HCI; Angrist et al. 2024 (CGD Working Paper 558); GEEAP 2020 Smart Buys")
+    ui.callout(f"<b>Reusable materials, the brief's SDG 12 question.</b> {MATERIALS_NOTE}")
+
+    ui.finding("Finding 4 · Where to act first, proven",
+               f"No strict top 10 survives the uncertainty; {mv('m6_proven_top20')} countries are top 20 in every scenario",
+               "Each bar spans every rank a country can take for any allowed weighting of the four priority criteria and any value "
+               "inside its data uncertainty. The Z3 solver proves these ranges exactly; the diamond is the rank at mid-range weights.")
+    ui.show(ui.rank_ranges(cert))
+    ui.source("Team calculation from the ledger, retention and forecast modules; bounds proven with the Z3 SMT solver")
+
+    ui.finding("Finding 5 · The retention cliff",
+               f"Net enrolment falls by about {mv('median_transition_gap_f_pp')} points for girls and {mv('median_transition_gap_m_pp')} for boys between primary and secondary",
+               f"Median drop across countries; the chart shows the 15 steepest cliffs. {mv('oos_total_latest')} children and youth of "
+               "primary and secondary age are out of school in the latest data.")
+    ui.show(ui.retention_cliff(D["retention"]))
+    ui.source("Case files (UIS via Our World in Data): net enrolment by sex; out-of-school counts")
+
+    ui.finding("Finding 6 · Who misses 2030",
+               f"{mv('m4_countries_off_track')} of {mv('m4_countries_forecast')} countries miss the benchmark even at the optimistic end",
+               f"LightGBM forecasts with conformal 80% intervals; out-of-time error {mv('m4_mae_model_pp')} points against "
+               f"{mv('m4_mae_baseline_pp')} for a per-country trend. Shown: the 20 lowest forecasts. Dashed line: "
+               f"{config.SDG_SECONDARY_NER_TARGET:.0f}% team benchmark for SDG 4.1.")
+    ui.show(ui.forecast_2030(D["forecast"], config.SDG_SECONDARY_NER_TARGET))
+    ui.source("Case files (net enrolment by sex), World Bank GDP per capita; LightGBM + MAPIE conformal intervals")
 
 # ------------------------------------------------------------------ ranking
 with tab_rank:
-    st.subheader("Where to act first: proven rank ranges under uncertainty")
-    st.write("**Certified in**: in the top list for every allowed weighting and every value in its uncertainty range. "
-             "**Uncertain**: depends on data or weights. **Certified out**: cannot reach the list.")
-    st.image(str(config.FIGURES / "m6_rank_bounds.png"), use_container_width=True)
+    ui.finding("Proven priority", "Where to act first: proven rank ranges under uncertainty",
+               "Proven best and worst rank for every country, across every allowed weighting and every value in its uncertainty "
+               "range. Status for the top 10: <b>certified in</b> (always top 10), <b>uncertain</b> (depends on data or weights), "
+               "<b>certified out</b> (can never reach it).")
+    ui.show(ui.rank_ranges(cert, n=30))
     rank_cols = [c for c in ("best_rank", "worst_rank") if c in cert]
     show = cert[["entity", "status", "score", "point_rank", *rank_cols, "robustness_factor", "settle_at_own_interval_pct"]].rename(columns={
         "entity": "Country", "status": "Status", "score": "Score (mid weights)", "point_rank": "Point rank",
@@ -90,6 +150,11 @@ with tab_country:
     iso = cert.loc[cert["entity"] == who, "iso3"].iloc[0]
     row = lambda n: D[n][D[n]["iso3"] == iso].iloc[0] if (D[n]["iso3"] == iso).any() else pd.Series(dtype=float)  # noqa: E731
     L, R, T, F, E, C = row("ledger"), row("retention"), row("typology"), row("forecast"), row("econ"), row("certified")
+    rank_txt = (f"Proven rank {int(C['best_rank'])}–{int(C['worst_rank'])}"
+                if "worst_rank" in C and C.get("worst_rank") == C.get("worst_rank") else "Rank n/a")
+    ttype = str(T.get("type", "n/a"))
+    st.markdown(f"<h2 style='margin:.4rem 0 .3rem'>{who}</h2>" + ui.badge(ttype, ui.TYPE_COLORS.get(ttype, "#666"))
+                + ui.badge(rank_txt, ui.BLUE), unsafe_allow_html=True)
     a, b, c = st.columns(3)
     a.metric("Expected years of school", num(L.get('eyrs'), ".1f"))
     a.metric("Learning-adjusted years", num(L.get('lays'), ".1f"))
@@ -121,15 +186,22 @@ with tab_country:
         st.caption(MATERIALS_NOTE)
     gap = pd.DataFrame({"Sex": ["Girls", "Boys"], "Primary": [R.get("ner_primary_f"), R.get("ner_primary_m")],
                         "Secondary": [R.get("ner_secondary_f"), R.get("ner_secondary_m")]}).melt("Sex", var_name="Level", value_name="Net enrolment %")
-    st.plotly_chart(px.bar(gap, x="Level", y="Net enrolment %", color="Sex", barmode="group",
-                           title="The retention cliff, by sex"), use_container_width=True)
+    fig = px.bar(gap, x="Level", y="Net enrolment %", color="Sex", barmode="group",
+                 color_discrete_map={"Girls": ui.ORANGE, "Boys": ui.BLUE})
+    st.markdown("**The retention cliff, by sex**")
+    ui.show(ui._layout(fig, 340))
     if isinstance(C.get("counterexample"), str):
         cx = json.loads(C["counterexample"])
-        st.caption(f"Why uncertain: with weights {cx['weights']}, it can be outranked by {', '.join(cx['outranked_by'][:5])}.")
+        names_w = {"children_scale": "children affected", "learning_gap": "learning gap", "access_gap": "access gap",
+                   "forecast_miss": "2030 shortfall"}
+        wtxt = ", ".join(f"{names_w.get(k, k)} {v:.0%}" for k, v in cx["weights"].items())
+        st.caption(f"Why its top-10 place is not proven: weighting the criteria as {wtxt} lets "
+                   f"{', '.join(cx['outranked_by'][:5])} outrank it.")
 
 # ------------------------------------------------------------------ scenario
 with tab_scen:
-    st.subheader("Scenario: close part of the gap to income peers")
+    ui.finding("Scenario lab", "Close part of the gap to income-group peers",
+               "Move the sliders to see learning recovered, children back in school, and the country's priority status re-proved with Z3.")
     who_s = st.selectbox("Country", names, key="scen_country")
     led = D["ledger"].copy()
     meta = pd.read_csv(config.COUNTRY_META_FILE)[["countrycode", "incomelevelname", "regionname"]] \
@@ -178,6 +250,9 @@ with tab_scen:
 
 # ------------------------------------------------------------------ method
 with tab_method:
+    ui.finding("Method & data", "Every number traces to code and a cited source",
+               "Read the <a href='https://github.com/Demiladepy/learn2earn/blob/main/paper/lroi_paper.pdf' target='_blank'>research paper</a>, "
+               "browse the <a href='https://github.com/Demiladepy/learn2earn' target='_blank'>code and notebooks</a>, or open the documents below.")
     for f in ["evidence.md", "datasheet.md", "model_card.md", "proof_report.md"]:
         p = config.DOCS / f
         if p.exists():

@@ -4,7 +4,7 @@
 
 We turn global education data into a ranked, provably robust plan of where to cut learning waste first, so ministries and funders put every dollar, textbook and classroom where it produces the most learning.
 
-Public money should produce measurable learning, and every targeting decision should be provable. We measure where school years stop producing learning (learning-adjusted vs expected years of school), put a dollar value on that waste, forecast who misses the 2030 secondary-enrolment benchmark, sort countries into four types with four different fixes, and use the Z3 solver to **prove** which countries belong in the top priority list for every reasonable weighting and every value within each country's data uncertainty.
+Public money should produce measurable learning, and every targeting decision should be provable. We measure where school years stop producing learning (learning-adjusted vs expected years of school), put a dollar value on that waste, forecast who misses the 2030 secondary-enrolment benchmark, sort countries into four types with four different fixes, price what a dollar buys today versus evidence-backed programmes, and use the Z3 solver to **prove** each country's best and worst priority rank for every reasonable weighting and every value within its data uncertainty.
 
 | | |
 |---|---|

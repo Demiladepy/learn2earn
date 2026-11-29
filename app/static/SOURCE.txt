@@ -1,0 +1,1 @@
+world_110m.json: from the sane-topojson npm package v4.0.0 (MIT licence; Natural Earth data, public domain), the same file Plotly loads from its CDN. Served locally so the map works without reaching cdn.plot.ly.
