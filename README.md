@@ -52,7 +52,7 @@ Requires Python 3.10+.
 ```bash
 git clone https://github.com/Demiladepy/learn2earn && cd learn2earn
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-pipeline.txt   # app only: requirements.txt
 ```
 
 1. Put the four case files in `data/raw/`:
@@ -83,11 +83,17 @@ pip install -r requirements.txt
 
 To test the pipeline without the real data: `python -m tests.make_fixtures /tmp/fx && python run_all.py --raw-dir /tmp/fx`. The fixture is synthetic; the app shows a warning banner when it is loaded.
 
-## Deploy (Streamlit Community Cloud)
+## Deploy (Streamlit Community Cloud, about 3 minutes)
 
-1. Run `python run_all.py` locally on the real data and commit `data/processed/` and `results/` (the app reads only these).
-2. On share.streamlit.io: New app, pick this repo, branch `main`, main file `app/app.py`.
-3. Python dependencies install from `requirements.txt`. No secrets are needed.
+The app reads only committed outputs (`data/processed/`, `results/`, `docs/`), so no pipeline run, data download or secret is needed at deploy time.
+
+1. Sign in at https://share.streamlit.io with the GitHub account that owns this repo.
+2. **Create app** -> **Deploy a public app from GitHub**.
+3. Repository `Demiladepy/learn2earn`, branch `main`, main file path `app/app.py`.
+4. **App URL**: set the subdomain to `team-oyster-lroi` (the deck and paper link to https://team-oyster-lroi.streamlit.app). If it is taken, pick another and update the links.
+5. **Advanced settings** -> Python 3.12 or 3.13. Deploy. `requirements.txt` holds only the app's pinned dependencies (tested in a clean environment).
+
+To refresh numbers after changing the analysis: `python run_all.py`, commit `data/processed/`, `results/` and `docs/`, push; the app redeploys automatically.
 
 ## Repo layout
 
@@ -96,7 +102,9 @@ data/raw/          case CSVs + World Bank downloads (never edited)
 data/processed/    panel, ledger, retention, forecast, typology, econ, certified (.parquet)
 notebooks/         01_audit ... 07_verify
 src/               one module per pipeline step, plus shared config, metrics and plotting
-app/               Streamlit decision tool
+app/               Streamlit decision tool (deploys from requirements.txt)
+paper/             research paper (LaTeX + PDF)
+demo.mp4           2-minute captioned walkthrough of the app
 results/           metrics.json, metrics.tex, certified_rank.json, figures/*.pdf|png
 docs/              datasheet.md, model_card.md, proof_report.md, sources.md
 check_claims.py    deck number checker
