@@ -104,6 +104,14 @@
     "display": "$4.7 trillion"
   },
   {
+    "name": "m4_countries_beyond_horizon",
+    "value": 103,
+    "unit": "count",
+    "source": "Case files (UIS via OWID net enrolment), WDI GDP per capita; LightGBM model by team",
+    "method": "Countries whose 2030 forecast is more than 12 years after their latest observation",
+    "display": "103"
+  },
+  {
     "name": "m4_countries_forecast",
     "value": 166,
     "unit": "count",
@@ -118,6 +126,14 @@
     "source": "Case files (UIS via OWID net enrolment), WDI GDP per capita; LightGBM model by team",
     "method": "Upper 90% bound of 2030 secondary NER below 90%",
     "display": "73"
+  },
+  {
+    "name": "m4_countries_off_track_beyond_horizon",
+    "value": 37,
+    "unit": "count",
+    "source": "Case files (UIS via OWID net enrolment), WDI GDP per capita; LightGBM model by team",
+    "method": "Off-track countries whose forecast horizon exceeds the 12-year training range",
+    "display": "37"
   },
   {
     "name": "m4_countries_stale",
@@ -166,6 +182,14 @@
     "source": "Case files (UIS via OWID net enrolment), WDI GDP per capita; LightGBM model by team",
     "method": "Out-of-time MAE, target years > 2016, percentage points",
     "display": "4.4"
+  },
+  {
+    "name": "m4_mae_persistence_pp",
+    "value": 6.4580010046296294,
+    "unit": "pp",
+    "source": "Case files (UIS via OWID net enrolment), WDI GDP per capita; LightGBM model by team",
+    "method": "Same test set, no-change baseline (latest observed value)",
+    "display": "6.5"
   },
   {
     "name": "m6_best_worst_rank",
@@ -265,11 +289,11 @@
   },
   {
     "name": "m6_solver_seconds",
-    "value": 98.9,
+    "value": 175.5,
     "unit": "s",
     "source": "Team calculation from M2-M4 outputs; proof by Z3 SMT solver",
     "method": "Wall time of all Z3 proofs",
-    "display": "98.9"
+    "display": "175.5"
   },
   {
     "name": "m6_uncertain",

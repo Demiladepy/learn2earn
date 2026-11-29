@@ -19,7 +19,7 @@
     ]
   },
   "solver": "z3 5.4.1",
-  "seconds": 98.9,
+  "seconds": 175.5,
   "monte_carlo": {
     "samples": 3000,
     "certified_out_seen_in_top_k": 0,
@@ -35,7 +35,7 @@
       "best_rank": 1,
       "worst_rank": 13,
       "robustness_factor": null,
-      "settle_at_own_interval_pct": 56.0
+      "settle_at_own_interval_pct": 27.0
     },
     {
       "iso3": "AGO",
@@ -46,7 +46,7 @@
       "best_rank": 1,
       "worst_rank": 12,
       "robustness_factor": null,
-      "settle_at_own_interval_pct": 80.0
+      "settle_at_own_interval_pct": 53.0
     },
     {
       "iso3": "NER",
@@ -187,7 +187,7 @@
       "score": 0.7352480788,
       "point_rank": 15,
       "best_rank": 3,
-      "worst_rank": 36,
+      "worst_rank": 37,
       "robustness_factor": null,
       "settle_at_own_interval_pct": null
     },
@@ -263,7 +263,7 @@
       "status": "uncertain",
       "score": 0.6683022433,
       "point_rank": 22,
-      "best_rank": 5,
+      "best_rank": 4,
       "worst_rank": 57,
       "robustness_factor": null,
       "settle_at_own_interval_pct": null
@@ -373,7 +373,7 @@
       "status": "uncertain",
       "score": 0.6295263204,
       "point_rank": 32,
-      "best_rank": 9,
+      "best_rank": 6,
       "worst_rank": 60,
       "robustness_factor": null,
       "settle_at_own_interval_pct": null
@@ -409,7 +409,7 @@
       "best_rank": 9,
       "worst_rank": 75,
       "robustness_factor": null,
-      "settle_at_own_interval_pct": 26.0
+      "settle_at_own_interval_pct": 24.0
     },
     {
       "iso3": "GMB",
@@ -1485,7 +1485,7 @@
       "score": 0.2526756494,
       "point_rank": 133,
       "best_rank": 98,
-      "worst_rank": 163,
+      "worst_rank": 164,
       "robustness_factor": null,
       "settle_at_own_interval_pct": null
     },
@@ -1782,7 +1782,7 @@
       "score": 0.1907264948,
       "point_rank": 160,
       "best_rank": 140,
-      "worst_rank": 171,
+      "worst_rank": 172,
       "robustness_factor": null,
       "settle_at_own_interval_pct": null
     },
@@ -1902,7 +1902,7 @@
       "status": "certified out",
       "score": 0.1290065739,
       "point_rank": 171,
-      "best_rank": 158,
+      "best_rank": 157,
       "worst_rank": 173,
       "robustness_factor": null,
       "settle_at_own_interval_pct": null

@@ -5,7 +5,10 @@ Design
   features observed at or before t only (no leakage).
 - Model: LightGBM, monotone increasing in current level and in GDP per capita.
   Quantile models (10th, 90th percentile, unconstrained) give the interval M6 uses.
-- Baseline: each country's own linear trend (last 10 observations up to t), else last value.
+- Baselines: each country's own linear trend (last 10 observations up to t), else last value;
+  and "no change" (the target year equals the latest observation).
+- Forecasts further ahead than MAX_H years are outside the horizons the model was trained
+  and validated on; they are flagged in `beyond_validated_horizon`.
 - Validation: out-of-time. Train on target years <= SPLIT_YEAR, test on target years
   > SPLIT_YEAR + 2 whose origin is <= SPLIT_YEAR (a true forecast).
 - Drivers: LightGBM TreeSHAP contributions (pred_contrib) on the 2030 predictions.
@@ -128,6 +131,7 @@ def build() -> pd.DataFrame:
     mae_model = float(np.mean(np.abs(pred - test["y"])))
     bmask = test["baseline"].notna()
     mae_base = float(np.mean(np.abs(test.loc[bmask, "baseline"] - test.loc[bmask, "y"])))
+    mae_persist = float(np.mean(np.abs(test["y0"] - test["y"])))
     # raw quantile band vs conformalized band, both scored on the same out-of-time test set
     lo_q, hi_q = _fit(train[FEATURES], train["y"], .1).predict(test[FEATURES]), _fit(train[FEATURES], train["y"], .9).predict(test[FEATURES])
     coverage_raw = float(np.mean((test["y"] >= lo_q) & (test["y"] <= hi_q)))
@@ -163,6 +167,7 @@ def build() -> pd.DataFrame:
     fc["status"] = np.select(
         [fc["ner_sec_2030_lo"] >= config.SDG_SECONDARY_NER_TARGET, fc["ner_sec_2030_hi"] < config.SDG_SECONDARY_NER_TARGET],
         ["on track", "off track"], "uncertain")
+    fc["beyond_validated_horizon"] = fc["h"] > MAX_H
     contrib = m_all.predict(X, pred_contrib=True)[:, :-1]
     for i, feat in enumerate(FEATURES):
         fc[f"shap_{feat}"] = contrib[:, i]
@@ -170,6 +175,7 @@ def build() -> pd.DataFrame:
 
     shap_imp = {f: float(np.abs(contrib[:, i]).mean()) for i, f in enumerate(FEATURES)}
     card = dict(train_pairs=int(len(train)), test_pairs=int(len(test)), mae_model=mae_model, mae_baseline=mae_base,
+                mae_persistence=mae_persist, max_validated_horizon=MAX_H,
                 interval_coverage_80=coverage, interval_coverage_raw_quantile=coverage_raw,
                 interval_width_pp=width, shap_mean_abs=shap_imp, split_year=SPLIT_YEAR)
     (config.PROCESSED / "model_eval.json").write_text(json.dumps(card, indent=2))
@@ -177,6 +183,7 @@ def build() -> pd.DataFrame:
 
     record("m4_mae_model_pp", mae_model, "pp", SRC, f"Out-of-time MAE, target years > {SPLIT_YEAR + 2}, percentage points")
     record("m4_mae_baseline_pp", mae_base, "pp", SRC, "Same test set, per-country linear trend baseline")
+    record("m4_mae_persistence_pp", mae_persist, "pp", SRC, "Same test set, no-change baseline (latest observed value)")
     record("m4_interval_coverage_pct", 100 * coverage, "%", SRC,
            "Out-of-time coverage of the conformalized 80% interval (CQR, MAPIE)")
     record("m4_interval_coverage_raw_pct", 100 * coverage_raw, "%", SRC,
@@ -188,12 +195,19 @@ def build() -> pd.DataFrame:
            f"Countries with a 2030 forecast (secondary enrolment observed in {MIN_FORECAST_ORIGIN} or later)")
     record("m4_countries_stale", int(len(stale)), "count", SRC,
            f"Countries with secondary enrolment data but none since {MIN_FORECAST_ORIGIN}: no forecast made")
+    beyond = fc["beyond_validated_horizon"]
+    record("m4_countries_beyond_horizon", int(beyond.sum()), "count", SRC,
+           f"Countries whose 2030 forecast is more than {MAX_H} years after their latest observation")
+    record("m4_countries_off_track_beyond_horizon", int(((fc["status"] == "off track") & beyond).sum()), "count", SRC,
+           f"Off-track countries whose forecast horizon exceeds the {MAX_H}-year training range")
     figures(fc, shap_imp)
     return fc
 
 
 def write_model_card(c: dict, fc: pd.DataFrame) -> None:
-    better = c["mae_model"] < c["mae_baseline"]
+    better = c["mae_model"] < min(c["mae_baseline"], c["mae_persistence"])
+    beyond = fc["beyond_validated_horizon"]
+    off = fc["status"] == "off track"
     L = ["# Model card: M4 secondary enrolment forecast", "",
          "**Task.** Predict secondary net enrolment rate (mean of girls and boys) in 2030 per country, "
          f"and classify on/off track against a {config.SDG_SECONDARY_NER_TARGET:.0f}% team benchmark for SDG 4.1.", "",
@@ -205,13 +219,19 @@ def write_model_card(c: dict, fc: pd.DataFrame) -> None:
          "| Metric | Value |", "|---|---|",
          f"| MAE, model (pp) | {c['mae_model']:.2f} |",
          f"| MAE, linear-trend baseline (pp) | {c['mae_baseline']:.2f} |",
+         f"| MAE, no-change baseline (pp) | {c['mae_persistence']:.2f} |",
          f"| 80% interval coverage, raw quantile band | {c['interval_coverage_raw_quantile']:.0%} |",
          f"| 80% interval coverage, conformalized (CQR) | {c['interval_coverage_80']:.0%} |",
          f"| Mean CQR interval width (pp) | {c['interval_width_pp']:.1f} |", "",
-         f"**Verdict.** {'The model beats' if better else 'The model does NOT beat'} the baseline on held-out years. "
+         f"**Verdict.** {'The model beats both baselines' if better else 'The model does NOT beat both baselines'} on held-out years. "
          + ("" if better else "We report the baseline as the primary forecast and the model as a sensitivity check."), "",
          "**Drivers (mean |SHAP|, pp).** " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(c["shap_mean_abs"].items(), key=lambda x: -x[1])), "",
+         f"**Horizon warning.** The model is trained and tested on forecasts up to {MAX_H} years ahead. "
+         f"{int(beyond.sum())} of {len(fc)} countries need a longer horizon to reach {config.FORECAST_YEAR} "
+         f"(longest: {int(fc['h'].max())} years), including {int((off & beyond).sum())} of the {int(off.sum())} off-track countries. "
+         "The accuracy and coverage figures above do not cover those forecasts; treat them as indicative.", "",
          f"**Limits.** Sparse yearly coverage; countries with no secondary enrolment observation since {MIN_FORECAST_ORIGIN} get no forecast. "
+         f"The conformalized interval covers {c['interval_coverage_80']:.0%} out of time (nominal 80%). "
          "Net enrolment does not measure completion or learning. The 90% benchmark is a team choice, not a UN threshold.", ""]
     (config.DOCS / "model_card.md").write_text("\n".join(L))
 

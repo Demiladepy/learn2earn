@@ -132,11 +132,13 @@ def components(impute: bool = True) -> pd.DataFrame:
     out["forecast_miss_hi"] = (T - f_lo).clip(lower=0).values
     out.attrs.update(d.attrs)
 
-    for c in COMPS:  # min-max scale on point values, then clip; missing -> full [0, 1]
+    # Min-max scale on point values only. Interval ends are NOT clipped to [0, 1]: clipping would cut
+    # off part of the uncertainty of the countries at the extremes, and the proofs must cover all of it.
+    for c in COMPS:  # min-max scale on point values; missing -> full [0, 1]
         lo_, hi_ = _norm(out[c])
         span = (hi_ - lo_) or 1.0
         for suf in ("", "_lo", "_hi"):
-            out[c + suf] = ((out[c + suf] - lo_) / span).clip(0, 1)
+            out[c + suf] = (out[c + suf] - lo_) / span
         miss = out[c].isna()
         out.loc[miss, c] = 0.5
         out.loc[miss, c + "_lo"], out.loc[miss, c + "_hi"] = 0.0, 1.0
@@ -225,7 +227,7 @@ def _scale(df: pd.DataFrame, lam: float, only: int | None = None):
     P = df[COMPS].to_numpy()
     LO, HI = df[[c + "_lo" for c in COMPS]].to_numpy(), df[[c + "_hi" for c in COMPS]].to_numpy()
     if only is None:
-        return np.clip(P - lam * (P - LO), 0, 1), np.clip(P + lam * (HI - P), 0, 1)
+        return P - lam * (P - LO), P + lam * (HI - P)
     LO, HI = LO.copy(), HI.copy()
     LO[only], HI[only] = P[only] - lam * (P[only] - LO[only]), P[only] + lam * (HI[only] - P[only])
     return LO, HI
@@ -379,10 +381,9 @@ def monte_carlo_check(df: pd.DataFrame, k: int, n: int = 3000, seed: int = 0) ->
     tried = 0
     while tried < n:
         w = rng.uniform(bounds[:, 0], bounds[:, 1])
-        if abs(w.sum() - 1) > 0.02:
-            w = w / w.sum()
-            if ((w < bounds[:, 0] - 1e-9) | (w > bounds[:, 1] + 1e-9)).any():
-                continue
+        w = w / w.sum()                      # every sampled weighting must be admissible
+        if ((w < bounds[:, 0] - 1e-9) | (w > bounds[:, 1] + 1e-9)).any():
+            continue
         tried += 1
         X = rng.uniform(LO, HI)
         top = np.argsort(-(X @ w))[:k]
@@ -487,12 +488,6 @@ def figures(res: pd.DataFrame, k: int) -> None:
     plots.save(f, "m6_certified_rank", SRC, "Where to act first, proven")
 
 
-if __name__ == "__main__":
-    r = build()
-    print(r[["entity", "status", "score", "point_rank", "robustness_factor", "settle_at_own_interval_pct"]].head(25).to_string())
-    print(json.loads((config.RESULTS / "certified_rank.json").read_text())["monte_carlo"])
-
-
 def rank_figure(res: pd.DataFrame, n_show: int = 25) -> None:
     """Proven rank range per country: the bar spans every rank the country can take."""
     d = res.sort_values(["worst_rank", "point_rank"]).head(n_show).iloc[::-1]
@@ -512,3 +507,9 @@ def rank_figure(res: pd.DataFrame, n_show: int = 25) -> None:
     n20 = int((res["worst_rank"] <= 20).sum())
     plots.save(f, "m6_rank_bounds", SRC + "; bounds proven per country",
                f"Proven rank ranges: only {n20} countries are top 20 in every scenario")
+
+
+if __name__ == "__main__":
+    r = build()
+    print(r[["entity", "status", "score", "point_rank", "robustness_factor", "settle_at_own_interval_pct"]].head(25).to_string())
+    print(json.loads((config.RESULTS / "certified_rank.json").read_text())["monte_carlo"])

@@ -12,12 +12,15 @@
 |---|---|
 | MAE, model (pp) | 4.44 |
 | MAE, linear-trend baseline (pp) | 7.22 |
+| MAE, no-change baseline (pp) | 6.46 |
 | 80% interval coverage, raw quantile band | 55% |
 | 80% interval coverage, conformalized (CQR) | 75% |
 | Mean CQR interval width (pp) | 13.0 |
 
-**Verdict.** The model beats the baseline on held-out years. 
+**Verdict.** The model beats both baselines on held-out years. 
 
 **Drivers (mean |SHAP|, pp).** y0 14.84, h 3.50, ner_primary0 1.43, gpi0 0.72, log_gdp0 0.67, y0_year 0.37, trend5 0.27
 
-**Limits.** Sparse yearly coverage; countries with no secondary enrolment observation since 2010 get no forecast. Net enrolment does not measure completion or learning. The 90% benchmark is a team choice, not a UN threshold.
+**Horizon warning.** The model is trained and tested on forecasts up to 12 years ahead. 103 of 166 countries need a longer horizon to reach 2030 (longest: 20 years), including 37 of the 73 off-track countries. The accuracy and coverage figures above do not cover those forecasts; treat them as indicative.
+
+**Limits.** Sparse yearly coverage; countries with no secondary enrolment observation since 2010 get no forecast. The conformalized interval covers 75% out of time (nominal 80%). Net enrolment does not measure completion or learning. The 90% benchmark is a team choice, not a UN threshold.

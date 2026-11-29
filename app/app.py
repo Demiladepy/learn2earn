@@ -235,10 +235,13 @@ with tab_scen:
     ratio = new_ws / me["waste_share"] if me["waste_share"] else 1
     ag_raw = 100 - ret.reindex(c["iso3"])["ner_secondary"]   # M6 scales access gap by its min-max span
     ag_span = float(ag_raw.max() - ag_raw.min()) or 100.0
+    shift = 0.0
+    if my_ner == my_ner and not c.loc[i, "access_gap_missing"]:
+        # move the whole interval by the same amount; the point value cannot go below 0
+        shift = min((new_ner - my_ner) / ag_span, max(0.0, c.loc[i, "access_gap"]))
     for suf in ("", "_lo", "_hi"):
         c.loc[i, "learning_gap" + suf] *= ratio
-        if my_ner == my_ner and not c.loc[i, "access_gap_missing"]:
-            c.loc[i, "access_gap" + suf] = max(0.0, c.loc[i, "access_gap" + suf] - (new_ner - my_ner) / ag_span)
+        c.loc[i, "access_gap" + suf] -= shift
     LO, HI = _scale(c, 1.0)
     out_possible = _query(LO, HI, i, k, "out")[0]
     in_possible = _query(LO, HI, i, k, "in")[0]

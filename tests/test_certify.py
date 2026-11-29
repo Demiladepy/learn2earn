@@ -53,3 +53,11 @@ def test_extreme_matches_lp(seed):
             res = linprog(-c if maximize else c, A_eq=np.ones((1, len(c))), b_eq=[1], bounds=BOUNDS.tolist())
             lp = -res.fun if maximize else res.fun
             assert abs(ours[r] - lp) < 1e-9
+
+
+def test_scale_keeps_full_intervals():
+    """Interval ends outside [0, 1] (countries at the extremes) must not be cut off."""
+    import pandas as pd
+    df = pd.DataFrame({c + s: [v] for c in m.COMPS for s, v in (("", 1.0), ("_lo", 0.9), ("_hi", 1.1))})
+    LO, HI = m._scale(df, 1.0)
+    assert np.allclose(LO, 0.9) and np.allclose(HI, 1.1)

@@ -3,6 +3,8 @@
   "test_pairs": 1080,
   "mae_model": 4.441791475439742,
   "mae_baseline": 7.223856863895361,
+  "mae_persistence": 6.4580010046296294,
+  "max_validated_horizon": 12,
   "interval_coverage_80": 0.7490740740740741,
   "interval_coverage_raw_quantile": 0.5472222222222223,
   "interval_width_pp": 13.04769248065136,
