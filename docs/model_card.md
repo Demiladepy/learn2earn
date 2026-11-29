@@ -18,6 +18,6 @@
 
 **Verdict.** The model beats the baseline on held-out years. 
 
-**Drivers (mean |SHAP|, pp).** y0 15.81, h 3.63, ner_primary0 1.47, gpi0 0.80, log_gdp0 0.59, y0_year 0.49, trend5 0.28
+**Drivers (mean |SHAP|, pp).** y0 14.84, h 3.50, ner_primary0 1.43, gpi0 0.72, log_gdp0 0.67, y0_year 0.37, trend5 0.27
 
-**Limits.** Sparse yearly coverage; countries with fewer than 2 observations get no forecast. Net enrolment does not measure completion or learning. The 90% benchmark is a team choice, not a UN threshold.
+**Limits.** Sparse yearly coverage; countries with no secondary enrolment observation since 2010 get no forecast. Net enrolment does not measure completion or learning. The 90% benchmark is a team choice, not a UN threshold.

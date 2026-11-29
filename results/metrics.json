@@ -105,19 +105,27 @@
   },
   {
     "name": "m4_countries_forecast",
-    "value": 191,
+    "value": 166,
     "unit": "count",
     "source": "Case files (UIS via OWID net enrolment), WDI GDP per capita; LightGBM model by team",
-    "method": "Countries with a 2030 forecast",
-    "display": "191"
+    "method": "Countries with a 2030 forecast (secondary enrolment observed in 2010 or later)",
+    "display": "166"
   },
   {
     "name": "m4_countries_off_track",
-    "value": 94,
+    "value": 73,
     "unit": "count",
     "source": "Case files (UIS via OWID net enrolment), WDI GDP per capita; LightGBM model by team",
     "method": "Upper 90% bound of 2030 secondary NER below 90%",
-    "display": "94"
+    "display": "73"
+  },
+  {
+    "name": "m4_countries_stale",
+    "value": 25,
+    "unit": "count",
+    "source": "Case files (UIS via OWID net enrolment), WDI GDP per capita; LightGBM model by team",
+    "method": "Countries with secondary enrolment data but none since 2010: no forecast made",
+    "display": "25"
   },
   {
     "name": "m4_interval_coverage_pct",
@@ -169,11 +177,11 @@
   },
   {
     "name": "m6_best_worst_rank_country",
-    "value": "South Sudan",
+    "value": "Angola",
     "unit": "text",
     "source": "Team calculation from M2-M4 outputs; proof by Z3 SMT solver",
     "method": "Country with the tightest proven worst-case rank",
-    "display": "South Sudan"
+    "display": "Angola"
   },
   {
     "name": "m6_certified_in",
@@ -185,11 +193,11 @@
   },
   {
     "name": "m6_certified_out",
-    "value": 133,
+    "value": 135,
     "unit": "count",
     "source": "Team calculation from M2-M4 outputs; proof by Z3 SMT solver",
     "method": "Countries proven outside the top-k",
-    "display": "133"
+    "display": "135"
   },
   {
     "name": "m6_impute_cv_mae_pp",
@@ -241,11 +249,11 @@
   },
   {
     "name": "m6_proven_top30",
-    "value": 4,
+    "value": 5,
     "unit": "count",
     "source": "Team calculation from M2-M4 outputs; proof by Z3 SMT solver",
     "method": "Countries whose proven worst-case rank is 30 or better",
-    "display": "4"
+    "display": "5"
   },
   {
     "name": "m6_ranked_countries",
@@ -257,19 +265,19 @@
   },
   {
     "name": "m6_solver_seconds",
-    "value": 173.9,
+    "value": 98.9,
     "unit": "s",
     "source": "Team calculation from M2-M4 outputs; proof by Z3 SMT solver",
     "method": "Wall time of all Z3 proofs",
-    "display": "173.9"
+    "display": "98.9"
   },
   {
     "name": "m6_uncertain",
-    "value": 40,
+    "value": 38,
     "unit": "count",
     "source": "Team calculation from M2-M4 outputs; proof by Z3 SMT solver",
     "method": "Countries whose top-k membership depends on data or weights",
-    "display": "40"
+    "display": "38"
   },
   {
     "name": "m6_worstcase_certified_in",
@@ -281,11 +289,11 @@
   },
   {
     "name": "m6_worstcase_uncertain",
-    "value": 51,
+    "value": 55,
     "unit": "count",
     "source": "Team calculation from M2-M4 outputs; proof by Z3 SMT solver",
     "method": "Uncertain count under worst-case missing data",
-    "display": "51"
+    "display": "55"
   },
   {
     "name": "median_lost_years",
@@ -350,6 +358,46 @@
     "source": "World Bank HCI (LAYS, EYRS), WDI (spend, GDP, population); team calculation",
     "method": "School-age-population-weighted 1 - LAYS/EYRS",
     "display": "35.1%"
+  },
+  {
+    "name": "roi_best_buy_cost_per_lays_usd",
+    "value": 33.333333333333336,
+    "unit": "USD",
+    "source": "World Bank HCI and EdStats (team calculation); Angrist et al. 2024, CGD WP 558; GEEAP 2020 Smart Buys",
+    "method": "Cost of one LAYS at the evidence benchmark of about 3 LAYS per $100 (Angrist et al. 2024)",
+    "display": "$33"
+  },
+  {
+    "name": "roi_countries_lmic",
+    "value": 48,
+    "unit": "count",
+    "source": "World Bank HCI and EdStats (team calculation); Angrist et al. 2024, CGD WP 558; GEEAP 2020 Smart Buys",
+    "method": "Low- and lower-middle-income countries with a BAU cost per LAYS",
+    "display": "48"
+  },
+  {
+    "name": "roi_median_bau_cost_per_lays_lmic_usd",
+    "value": 250.15598062058064,
+    "unit": "USD",
+    "source": "World Bank HCI and EdStats (team calculation); Angrist et al. 2024, CGD WP 558; GEEAP 2020 Smart Buys",
+    "method": "Median business-as-usual public cost of one learning-adjusted year, low and lower-middle income",
+    "display": "$250"
+  },
+  {
+    "name": "roi_median_multiple_lmic",
+    "value": 7.504679418617419,
+    "unit": "x",
+    "source": "World Bank HCI and EdStats (team calculation); Angrist et al. 2024, CGD WP 558; GEEAP 2020 Smart Buys",
+    "method": "Median ratio of BAU cost per LAYS to the best-buy benchmark, low and lower-middle income",
+    "display": "7.5"
+  },
+  {
+    "name": "roi_share_above_conservative_lmic_pct",
+    "value": 87.5,
+    "unit": "%",
+    "source": "World Bank HCI and EdStats (team calculation); Angrist et al. 2024, CGD WP 558; GEEAP 2020 Smart Buys",
+    "method": "Share of these countries where BAU costs more per LAYS than even 1 LAYS per $100 (a third of the benchmark)",
+    "display": "87.5%"
   },
   {
     "name": "typology_access_cut_pp",
