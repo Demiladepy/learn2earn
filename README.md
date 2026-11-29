@@ -8,10 +8,11 @@ Public money should produce measurable learning, and every targeting decision sh
 
 | | |
 |---|---|
-| Live decision tool | https://team-oyster-lroi.streamlit.app (deploy target; see Deploy below) |
+| Live decision tool | https://team-oyster-lroi.streamlit.app |
 | Pitch deck | 12-slide PDF, submitted on the portal |
-| Research paper | `paper/lroi_paper.tex` (PDF in releases) |
-| Team | **Team Oyster**: Demilade Ayeku, Noah Oyebola, Ayo Sanwo |
+| Research paper | [paper/lroi_paper.pdf](paper/lroi_paper.pdf) (6 pages; LaTeX source alongside) |
+| Demo video | [demo.mp4](demo.mp4) |
+| Team | **Team Oyster**: Demilade Ayeku, Noah Folakemi Oyebola, Ayooluwa Osisanwo |
 
 ## How it answers the brief
 

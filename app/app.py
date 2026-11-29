@@ -55,7 +55,7 @@ k = config.TOP_K
 
 st.title("Learning Return on Investment")
 st.caption("Where education spending stops producing learning, what it costs, and which countries to target first, proven.")
-st.caption("Team Oyster: Demilade Ayeku, Noah Oyebola, Ayo Sanwo. 10Alytics Global Hackathon 2026, Education Track. "
+st.caption("Team Oyster: Demilade Ayeku, Noah Folakemi Oyebola, Ayooluwa Osisanwo. 10Alytics Global Hackathon 2026, Education Track. "
            "[Code and data](https://github.com/Demiladepy/learn2earn)")
 if SYN:
     st.warning("Running on a synthetic test fixture. These numbers are not findings.")
