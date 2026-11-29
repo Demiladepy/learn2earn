@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src import config  # noqa: E402
 from src.m6_certify import COMPS, _query, _scale  # noqa: E402
+from src.m10_roi import BEST_BUY_COST_PER_LAYS, EVIDENCE, MATERIALS_NOTE  # noqa: E402
 
 st.set_page_config(page_title="LROI: Learning Return on Investment", page_icon=":books:", layout="wide")
 P = config.PROCESSED
@@ -25,7 +26,9 @@ P = config.PROCESSED
 
 @st.cache_data
 def load():
-    d = {n: pd.read_parquet(P / f"{n}.parquet") for n in ["ledger", "retention", "forecast", "typology", "econ", "certified"]}
+    d = {n: pd.read_parquet(P / f"{n}.parquet") for n in ["ledger", "retention", "forecast", "typology", "econ", "certified"]
+         if (P / f"{n}.parquet").exists()}
+    d["roi"] = pd.read_parquet(P / "roi.parquet") if (P / "roi.parquet").exists() else pd.DataFrame(columns=["iso3"])
     m = {x["name"]: x for x in json.loads((config.RESULTS / "metrics.json").read_text())}
     info = P / "run_info.json"
     synthetic = json.loads(info.read_text()).get("synthetic", False) if info.exists() else False
@@ -102,6 +105,20 @@ with tab_country:
     else:
         c.metric("Priority status", f"{C.get('status', 'n/a')} (point rank {int(C.get('point_rank', 0))})")
     st.info(f"**Recommended fix:** {T.get('intervention', 'n/a')}")
+    Rr = row("roi")
+    r1, r2 = st.columns(2)
+    r1.metric("Public cost per learning-adjusted year today", num(Rr.get("bau_cost_per_lays"), ",.0f", "$"),
+              help="Annual public spend per enrolled student divided by the share of a school year that becomes learning (LAYS/EYRS).")
+    r2.metric("Best evidence-backed programmes", f"${BEST_BUY_COST_PER_LAYS:,.0f}",
+              help="About 3 LAYS per $100 for targeted instruction or structured lesson plans (Angrist et al. 2024, CGD WP 558).")
+    if Rr.get("best_buy_multiple") == Rr.get("best_buy_multiple") and "best_buy_multiple" in Rr:
+        st.caption(f"Today a learning-adjusted year costs about {Rr['best_buy_multiple']:.1f}x the best-buy benchmark. "
+                   "This compares the system's average cost with a programme's marginal cost: it shows where the next "
+                   "dollar is likely to buy more learning, not that schools could be replaced.")
+    with st.expander("What the evidence says to buy for this type (GEEAP 2020 Smart Buys)", expanded=True):
+        for tier, action in EVIDENCE.get(str(T.get("type")), []):
+            st.markdown(f"- **{tier}**: {action}")
+        st.caption(MATERIALS_NOTE)
     gap = pd.DataFrame({"Sex": ["Girls", "Boys"], "Primary": [R.get("ner_primary_f"), R.get("ner_primary_m")],
                         "Secondary": [R.get("ner_secondary_f"), R.get("ner_secondary_m")]}).melt("Sex", var_name="Level", value_name="Net enrolment %")
     st.plotly_chart(px.bar(gap, x="Level", y="Net enrolment %", color="Sex", barmode="group",
@@ -161,7 +178,7 @@ with tab_scen:
 
 # ------------------------------------------------------------------ method
 with tab_method:
-    for f in ["datasheet.md", "model_card.md", "proof_report.md"]:
+    for f in ["evidence.md", "datasheet.md", "model_card.md", "proof_report.md"]:
         p = config.DOCS / f
         if p.exists():
             with st.expander(f):

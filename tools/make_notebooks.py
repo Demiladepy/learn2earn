@@ -34,6 +34,8 @@ NB = {
                      FIG.format("m5_typology"), "ty.groupby('type')['entity'].apply(lambda s: ', '.join(s.dropna().head(12)))"]),
     "06_econ": ("M7 Economic cost (HCI framework)", "src/m7_econ.py",
                 ["from src import m7_econ\nec = m7_econ.build()\nec.nlargest(15, 'future_gdp_at_stake_usd')", FIG.format("m7_econ_cost")]),
+    "08_roi": ("M10 Learning return on investment", "src/m10_roi.py",
+                ["from src import m10_roi\nroi = m10_roi.build()\nroi.query('incomelevelname in @m10_roi.LMIC').sort_values('bau_cost_per_lays')[['entity','cost_per_student_year','learning_per_school_year','bau_cost_per_lays','best_buy_multiple','type']]", FIG.format("m10_cost_per_lays"), "display(Markdown((config.DOCS / 'evidence.md').read_text()))"]),
     "07_verify": ("M6 Certified targeting and claim check", "src/m6_certify.py",
                   ["from src import m6_certify, metrics\nres = m6_certify.build()\nres[['entity','status','score','point_rank','best_rank','worst_rank','access_imputed']].head(25)",
                    FIG.format("m6_certified_rank"), "display(Markdown((config.DOCS / 'proof_report.md').read_text()))",

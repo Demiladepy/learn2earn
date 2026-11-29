@@ -13,10 +13,13 @@ from .metrics import record
 
 SRC = "Case files (UIS via OWID), World Bank HCI; team typology"
 TYPES = {
-    (False, False): ("Sustain", "Low access gap, low learning gap: protect spending, share materials and curricula with peers"),
-    (True, False): ("Retention first", "Children learn when in school but too many leave: transition support, girls' retention"),
-    (False, True): ("Quality first", "Children stay but learn little: sustainability curricula, reusable textbooks, teacher materials"),
-    (True, True): ("Double gap", "Both: retention support bundled with reusable materials, sequenced retention first"),
+    (False, False): ("Sustain", "Low access and learning gaps: protect spending, invest in quality pre-primary, share what works"),
+    (True, False): ("Retention first", "Children learn when in school but too many leave: information on returns to school, "
+                                       "shorter travel to school, scholarships targeted at dropout risk"),
+    (False, True): ("Quality first", "Children stay but learn little: structured lesson plans with linked reusable materials "
+                                     "and teacher coaching, teaching at the right level (not inputs alone)"),
+    (True, True): ("Double gap", "Both gaps: cheap information on returns to school plus targeted instruction, so that "
+                                 "new enrollees actually learn"),
 }
 COLORS = {"Sustain": "#888888", "Retention first": "#c2582b", "Quality first": "#1f5fa8", "Double gap": "#7a5195"}
 

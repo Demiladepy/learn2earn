@@ -31,7 +31,7 @@ auditable pipeline that (i) prices this learning waste in public spending, (ii) 
 constraint is access or quality, and (iv) \emph{certifies} a targeting ranking with an SMT solver. Using the organisers'
 case files and World Bank Human Capital Index and EdStats series, we estimate that \M{ledger_total_usd_annual} of
 annual public primary and secondary spending across \M{ledger_countries} countries funds schooling that does not
-translate into learning. A LightGBM forecaster beats a per-country trend baseline out of time
+translate into learning; in low- and lower-middle-income countries a learning-adjusted year costs a median \M{roi_median_multiple_lmic} times more through business-as-usual spending than through the best evidence-backed programmes. A LightGBM forecaster beats a per-country trend baseline out of time
 (\M{m4_mae_model_pp} vs \M{m4_mae_baseline_pp} percentage points), and conformalized quantile regression lifts
 interval coverage from \M{m4_interval_coverage_raw_pct} to \M{m4_interval_coverage_pct}. Finally, Z3 proves, for every
 admissible weighting and every value inside each country's uncertainty interval, a best and worst rank per country:
@@ -96,6 +96,15 @@ empirical out-of-time coverage. Drivers are TreeSHAP attributions \citep{lundber
 \subsection{Typology}
 Countries are split at the median of access gap ($100-$ secondary net enrolment) and learning gap ($s_i$), giving four
 types mapped to interventions: retention first, quality first (curricula and reusable materials), double gap, and sustain.
+
+\subsection{Learning return on investment}
+A school year in country $i$ produces $\LAYS_i/\EYRS_i$ of a learning-adjusted year. Dividing public spending per enrolled
+student by this share gives the business-as-usual (BAU) public cost of one learning-adjusted year. We compare it with the
+evidence on what targeted programmes buy: targeting instruction to learning level or structured lesson plans with linked
+materials yield ``on average around 3 additional LAYS per \$100'' \citep{angrist2024cgd}, about \M{roi_best_buy_cost_per_lays_usd}
+per LAYS. Each typology class is mapped to the Smart Buys tiers of \citet{geeap2020}. BAU is an average system cost and the
+benchmark a marginal programme cost, so the ratio indicates where the next dollar is likely to buy more learning, not that
+schools could be replaced; programme gains are context-specific and not additive.
 
 \subsection{Certified targeting}
 The priority score is $\sigma_i(w)=\sum_{c} w_c x_{ic}$ over four components scaled to $[0,1]$: children in school
@@ -174,6 +183,19 @@ data values inside its intervals; the dot is the rank at mid-range weights. Boun
 \caption{Left: access-by-learning typology. Right: priority scores with uncertainty at mid weights.}\label{fig:rank}
 \end{figure}
 
+\paragraph{Return on the next dollar.} Across \M{roi_countries_lmic} low- and lower-middle-income countries, the median
+BAU public cost of a learning-adjusted year is \M{roi_median_bau_cost_per_lays_lmic_usd}, \M{roi_median_multiple_lmic} times the
+best-buy benchmark; in \M{roi_share_above_conservative_lmic_pct} of them it exceeds even a conservative \$100 per LAYS
+(Figure~\ref{fig:roi}). The evidence also answers the brief's question on reusable materials: textbooks and other inputs
+provided alone are a ``bad buy'', while the same materials linked to structured lesson plans and teacher support are a
+``good buy'' \citep{geeap2020}.
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=0.8\linewidth]{m10_cost_per_lays.pdf}
+\caption{Business-as-usual public cost of a learning-adjusted year in the twenty-five largest low- and lower-middle-income school
+systems, against the best-buy benchmark of about 3 LAYS per \$100 \citep{angrist2024cgd}.}\label{fig:roi}
+\end{figure}
+
 \paragraph{Economic cost.} Inside the HCI framework, unlearned years imply a median future productivity shortfall of
 \M{econ_median_shortfall_pct} per child, or \M{econ_total_future_gdp_at_stake_usd} of annual output once today's
 school-age children work. This uses the HCI's return of 8\% per school year, which is deliberately at the low end of the
@@ -181,7 +203,10 @@ literature \citep{kraay2018}; with the literature-average return of 10.1\%, the 
 
 \section{Limitations}
 LAYS exists for few years, and the HCI uses the latest available test per country, so learning data can be several years
-old. Funding per student is reported for fewer countries than learning outcomes, which limits the dollar ledger to
+old. The data years also differ: learning outcomes are from the 2020 HCI, while funding per student comes from the
+latest year up to 2018 (2016 for the median country) and GDP per capita from 2018, so the dollar ledger is in late-2010s
+prices. Forecasts are made only for the \M{m4_countries_forecast} countries with secondary enrolment observed since 2010;
+\M{m4_countries_stale} countries whose latest observation is older get none. Funding per student is reported for fewer countries than learning outcomes, which limits the dollar ledger to
 \M{ledger_countries} countries. Enrolment is not completion. Our intervals encode stated assumptions; the proofs guarantee
 conclusions \emph{given} those intervals, not the intervals themselves. Nothing here identifies the causal effect of an
 intervention; the typology maps constraints to plausible levers, to be tested.

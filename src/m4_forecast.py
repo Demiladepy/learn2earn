@@ -24,6 +24,9 @@ from .snapshot import load_panel
 
 SRC = "Case files (UIS via OWID net enrolment), WDI GDP per capita; LightGBM model by team"
 SPLIT_YEAR = 2014
+# Forecast only from recent data: a 2030 forecast from a last observation decades old is not credible.
+# Countries without an observation since this year get no forecast; M6 imputes their access gap instead.
+MIN_FORECAST_ORIGIN = 2010
 MAX_H = 12
 FEATURES = ["y0", "h", "trend5", "ner_primary0", "gpi0", "log_gdp0", "y0_year"]
 MONO = {"y0": 1, "log_gdp0": 1}
@@ -137,9 +140,13 @@ def build() -> pd.DataFrame:
     m_all = _fit(pairs[FEATURES], pairs["y"])
     cqr = _cqr(*_time_split(pairs))
     rows = []
+    stale = []
     for iso, g in s.groupby("iso3"):
         obs = g.dropna(subset=["y"])
         if obs.empty:
+            continue
+        if int(obs["year"].iloc[-1]) < MIN_FORECAST_ORIGIN:
+            stale.append(iso)
             continue
         t = int(obs["year"].iloc[-1])
         f = _origin_features(g, t)
@@ -177,7 +184,10 @@ def build() -> pd.DataFrame:
     record("m4_interval_width_pp", width, "pp", SRC, "Mean width of the conformalized 80% interval")
     record("m4_countries_off_track", int((fc["status"] == "off track").sum()), "count", SRC,
            f"Upper 90% bound of 2030 secondary NER below {config.SDG_SECONDARY_NER_TARGET:.0f}%")
-    record("m4_countries_forecast", int(len(fc)), "count", SRC, "Countries with a 2030 forecast")
+    record("m4_countries_forecast", int(len(fc)), "count", SRC,
+           f"Countries with a 2030 forecast (secondary enrolment observed in {MIN_FORECAST_ORIGIN} or later)")
+    record("m4_countries_stale", int(len(stale)), "count", SRC,
+           f"Countries with secondary enrolment data but none since {MIN_FORECAST_ORIGIN}: no forecast made")
     figures(fc, shap_imp)
     return fc
 
@@ -201,7 +211,7 @@ def write_model_card(c: dict, fc: pd.DataFrame) -> None:
          f"**Verdict.** {'The model beats' if better else 'The model does NOT beat'} the baseline on held-out years. "
          + ("" if better else "We report the baseline as the primary forecast and the model as a sensitivity check."), "",
          "**Drivers (mean |SHAP|, pp).** " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(c["shap_mean_abs"].items(), key=lambda x: -x[1])), "",
-         "**Limits.** Sparse yearly coverage; countries with fewer than 2 observations get no forecast. "
+         f"**Limits.** Sparse yearly coverage; countries with no secondary enrolment observation since {MIN_FORECAST_ORIGIN} get no forecast. "
          "Net enrolment does not measure completion or learning. The 90% benchmark is a team choice, not a UN threshold.", ""]
     (config.DOCS / "model_card.md").write_text("\n".join(L))
 

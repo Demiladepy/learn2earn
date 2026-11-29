@@ -233,19 +233,29 @@ def _scale(df: pd.DataFrame, lam: float, only: int | None = None):
 
 # ---------------------------------------------------------------- parallel driver
 # Every country's proof is independent, so the per-country loops run in a process pool.
-# Workers read the shared arrays from _G (inherited via fork), so nothing large is pickled.
+# Workers read the shared arrays from _G, set once per worker by the pool initializer.
 _G: dict = {}
 
 
+def _init_worker(shared):
+    _G.clear(); _G.update(shared)
+
+
 def _pmap(fn, items, **shared):
+    """Map fn over items in a process pool.
+
+    Uses the 'forkserver' start method: forking a process that already runs library threads
+    (LightGBM, BLAS) can deadlock. Shared arrays are sent once per worker via the initializer.
+    """
     import multiprocessing as mp
     import os
-    _G.clear(); _G.update(shared)
+    _init_worker(shared)
     items = list(items)
     procs = min(len(items), os.cpu_count() or 1)
     if procs <= 1:
         return [fn(i) for i in items]
-    with mp.get_context("fork").Pool(procs) as pool:
+    ctx = mp.get_context("forkserver")
+    with ctx.Pool(procs, initializer=_init_worker, initargs=(shared,)) as pool:
         return pool.map(fn, items, chunksize=max(1, len(items) // (procs * 4)))
 
 
