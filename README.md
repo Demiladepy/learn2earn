@@ -8,10 +8,10 @@ Public money should produce measurable learning, and every targeting decision sh
 
 | | |
 |---|---|
-| Live decision tool | `APP_URL` |
+| Live decision tool | https://team-oyster-lroi.streamlit.app (deploy target; see Deploy below) |
 | Pitch deck | 12-slide PDF, submitted on the portal |
 | Research paper | `paper/lroi_paper.tex` (PDF in releases) |
-| Team | TEAM NAME: Demilade (data and story), Teammate A (ML and analysis), Teammate B (AI systems and product) |
+| Team | **Team Oyster**: Demilade Ayeku, Noah Oyebola, Ayo Sanwo |
 
 ## How it answers the brief
 
@@ -50,7 +50,7 @@ Every headline number is written once to `results/metrics.json` (`name, value, u
 Requires Python 3.10+.
 
 ```bash
-git clone REPO_URL && cd lroi
+git clone https://github.com/Demiladepy/learn2earn && cd learn2earn
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
