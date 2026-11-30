@@ -136,7 +136,8 @@ with tab_story:
                f"{mv('m4_countries_off_track')} of {mv('m4_countries_forecast')} countries miss the benchmark even at the optimistic end",
                f"LightGBM forecasts with conformal 80% intervals; out-of-time error {mv('m4_mae_model_pp')} points against "
                f"{mv('m4_mae_baseline_pp')} for a per-country trend. Shown: the 20 lowest forecasts. Dashed line: "
-               f"{config.SDG_SECONDARY_NER_TARGET:.0f}% team benchmark for SDG 4.1.")
+               f"{config.SDG_SECONDARY_NER_TARGET:.0f}% team benchmark for SDG 4.1. The model is validated up to 12 years ahead; "
+               f"{mv('m4_countries_beyond_horizon')} countries need a longer horizon, so their forecasts are indicative.")
     ui.show(ui.forecast_2030(D["forecast"], config.SDG_SECONDARY_NER_TARGET))
     ui.source("Case files (net enrolment by sex), World Bank GDP per capita; LightGBM + MAPIE conformal intervals")
 
@@ -181,6 +182,9 @@ with tab_country:
                  help=f"Rank at mid weights: {int(C.get('point_rank', 0))}. Bounds hold for every allowed weighting and data value.")
     else:
         c.metric("Priority status", f"{C.get('status', 'n/a')} (point rank {int(C.get('point_rank', 0))})")
+    if bool(F.get("beyond_validated_horizon", False)):
+        st.caption(f"The 2030 forecast reaches {int(F['h'])} years past the latest data ({int(F['y0_year'])}), beyond the 12 years the "
+                   "model was validated on: treat it as indicative. Its full interval still feeds the proven ranking.")
     st.info(f"**Recommended fix:** {T.get('intervention', 'n/a')}")
     Rr = row("roi")
     r1, r2 = st.columns(2)
