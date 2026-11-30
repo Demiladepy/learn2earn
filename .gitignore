@@ -9,3 +9,6 @@ paper/*.bbl
 paper/*.blg
 paper/*.out
 paper/b.log
+
+# local screenshots from app tests
+/*.png

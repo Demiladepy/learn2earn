@@ -1,5 +1,7 @@
 # LROI: Learning Return on Investment
 
+[![checks](https://github.com/Demiladepy/learn2earn/actions/workflows/checks.yml/badge.svg)](https://github.com/Demiladepy/learn2earn/actions/workflows/checks.yml)
+
 **10Alytics Global Hackathon 2026, Education Track.**
 
 We turn global education data into a ranked, provably robust plan of where to cut learning waste first, so ministries and funders put every dollar, textbook and classroom where it produces the most learning.
@@ -13,6 +15,15 @@ Public money should produce measurable learning, and every targeting decision sh
 | Research paper | [paper/lroi_paper.pdf](paper/lroi_paper.pdf) (6 pages; LaTeX source alongside) |
 | Demo video | [demo.mp4](demo.mp4) |
 | Team | **Team Oyster**: Demilade Ayeku, Noah Folakemi Oyebola, Ayooluwa Osisanwo |
+
+## A 60-second tour for judges
+
+| If you judge... | Look at | What you will find |
+|---|---|---|
+| **Data** | [`docs/datasheet.md`](docs/datasheet.md), [`notebooks/01_audit.ipynb`](notebooks/01_audit.ipynb) | Real World Bank data joined to the case files and cross-checked: the case-file learning data reproduce the World Bank formula for all 173 countries. Every source, commit and cleaning rule is logged. |
+| **Product** | [the live app](https://team-oyster-lroi.streamlit.app) | A story tab with six findings, then one question per tab: where to act first, a country profile, a scenario lab. Works on a phone. |
+| **Engineering** | [`run_all.py`](run_all.py), [`tests/`](tests), [`check_claims.py`](check_claims.py) | One command rebuilds every number from raw files in under five minutes; solver property tests and a claim checker run on every push (badge above). |
+| **Research** | [the paper](paper/lroi_paper.pdf) | Methods, validation against two baselines, calibrated intervals, a proof sketch for the ranking, and 20 cited sources. |
 
 ## How it answers the brief
 

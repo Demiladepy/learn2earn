@@ -50,6 +50,14 @@ h1, h2, h3 {{ font-family: {FONT}; color: {INK}; letter-spacing: -0.01em; }}
 .finding h3 {{ font-size: 1.45rem; margin: .35rem 0 .3rem; }}
 .finding p {{ color: {MUTED}; margin: 0; max-width: 78ch; line-height: 1.55; }}
 .src {{ color: #8a94a3; font-size: .76rem; margin: -.4rem 0 .8rem; }}
+.judges {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 0 0 1.3rem; }}
+@media (max-width: 760px) {{ .judges {{ grid-template-columns: 1fr; }} }}
+.judge {{ background: {SAND}; border-radius: 10px; padding: .85rem 1rem; }}
+.judge .who {{ font: 500 .72rem/1 'IBM Plex Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: {ORANGE}; }}
+.judge p {{ margin: .35rem 0 0; color: {INK}; font-size: .92rem; line-height: 1.45; }}
+.cta {{ display: flex; gap: .6rem; flex-wrap: wrap; margin: -.4rem 0 1.2rem; }}
+.cta a {{ text-decoration: none; font-weight: 600; font-size: .9rem; padding: .5rem .9rem; border-radius: 999px; border: 1px solid {BLUE}; color: {BLUE}; }}
+.cta a.primary {{ background: {ORANGE}; border-color: {ORANGE}; color: #fff; }}
 .badge {{ display: inline-block; padding: .25rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 600; margin-right: .4rem; }}
 .callout {{ background: {SAND}; border-left: 4px solid {ORANGE}; border-radius: 8px; padding: .9rem 1.1rem; margin: .6rem 0 1rem; color: {INK}; }}
 [data-testid="stMetric"] {{ background: #fff; border: 1px solid {LINE}; border-radius: 10px; padding: .7rem .9rem; }}
@@ -81,6 +89,16 @@ def hero(big: str, team_html: str) -> None:
 def kpis(items: list[tuple[str, str]]) -> None:
     cells = "".join(f'<div class="kpi"><b>{v}</b><span>{label}</span></div>' for v, label in items)
     st.markdown(f'<div class="kpis">{cells}</div>', unsafe_allow_html=True)
+
+
+def judges(items: list[tuple[str, str]]) -> None:
+    cells = "".join(f'<div class="judge"><div class="who">{w}</div><p>{t}</p></div>' for w, t in items)
+    st.markdown(f'<div class="judges">{cells}</div>', unsafe_allow_html=True)
+
+
+def cta(links: list[tuple[str, str, bool]]) -> None:
+    html = "".join(f'<a class="{"primary" if p else ""}" href="{u}" target="_blank">{t}</a>' for t, u, p in links)
+    st.markdown(f'<div class="cta">{html}</div>', unsafe_allow_html=True)
 
 
 def finding(n: str, title: str, text: str) -> None:

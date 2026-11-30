@@ -55,7 +55,8 @@ def build() -> pd.DataFrame:
         implied = s["eyrs"] * s["hlo"] / 625
         both = s[["lays"]].assign(implied=implied).dropna()
         if len(both):
-            record("lays_check_max_abs_diff", float((both["lays"] - both["implied"]).abs().max()), "years", SRC,
+            mx = float((both["lays"] - both["implied"]).abs().max())
+            record("lays_check_max_abs_diff", "below 0.01" if mx < 0.01 else f"{mx:.2f}", "text", SRC,
                    "Max |LAYS (case file) - EYRS x HLO/625 (World Bank)| over countries; verifies the two sources agree")
             record("lays_check_countries", int(len(both)), "count", SRC, "Countries in the LAYS consistency check")
     # Gendered learning gap (HCI components by sex)

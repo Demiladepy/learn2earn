@@ -2,220 +2,334 @@
 % Build:  cd paper && pdflatex lroi_paper && bibtex lroi_paper && pdflatex lroi_paper && pdflatex lroi_paper
 % Check:  python ../check_claims.py lroi_paper.tex
 \documentclass[10pt]{article}
-\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[a4paper,margin=2.1cm,top=2.3cm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{microtype}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{xcolor}
-\usepackage{graphicx,booktabs,caption,subcaption}
+\usepackage{graphicx,booktabs,caption,subcaption,tabularx}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
 \usepackage[numbers,sort&compress]{natbib}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
 \input{../results/metrics.tex}
 \graphicspath{{../results/figures/}}
+
+\definecolor{ink}{HTML}{14213D}
+\definecolor{accent}{HTML}{1F5FA8}
+\definecolor{warm}{HTML}{D9601A}
+\definecolor{soft}{HTML}{EEF3FA}
+\definecolor{sand}{HTML}{F6F1E8}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\color{accent}\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\color{accent}\thesubsection}{0.5em}{}
+\titleformat{\paragraph}[runin]{\sffamily\bfseries\color{ink}}{}{}{}[.]
+\titlespacing*{\section}{0pt}{1.4em}{0.6em}
+\captionsetup{font=small,labelfont={bf,sf,color=accent}}
+\setlist{itemsep=2pt,topsep=4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{gray} LROI: Learning Return on Investment}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Team Oyster · 10Alytics Global Hackathon 2026}
+\fancyfoot[C]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
 \newtheorem{proposition}{Proposition}
 \newcommand{\EYRS}{\mathrm{EYRS}}
 \newcommand{\LAYS}{\mathrm{LAYS}}
-
-\title{\textbf{Learning Return on Investment:}\\ Pricing learning waste and certifying where to act first\\
-\large 10Alytics Global Hackathon 2026, Education Track}
-\author{\textbf{Team Oyster} \\ Demilade Ayeku \quad Noah Folakemi Oyebola \quad Ayooluwa Osisanwo \\ \small\url{https://github.com/Demiladepy/learn2earn}}
-\date{November 2026}
+\newcommand{\kf}[2]{\textbf{\sffamily\color{accent}#1}\enspace #2}
 
 \begin{document}
-\maketitle
+\thispagestyle{empty}
+% ------------------------------------------------------------------ title block
+\begin{tcolorbox}[colback=ink,colframe=ink,arc=3mm,left=7mm,right=7mm,top=6mm,bottom=6mm]
+{\color{white!70!accent}\sffamily\small\bfseries 10ALYTICS GLOBAL HACKATHON 2026 \textperiodcentered{} EDUCATION TRACK \textperiodcentered{} SDG 4 \& 12}\\[0.6em]
+{\color{white}\sffamily\bfseries\fontsize{24}{28}\selectfont Learning Return on Investment}\\[0.35em]
+{\color{white!85!accent}\large Pricing schooling that produces no learning, and proving where to act first}\\[1em]
+{\color{white}\sffamily\bfseries Team Oyster:} {\color{white!85!accent} Demilade Ayeku \textperiodcentered{} Noah Folakemi Oyebola \textperiodcentered{} Ayooluwa Osisanwo}\\[0.2em]
+{\color{white!70!accent}\small Code, data and live tool: \href{https://github.com/Demiladepy/learn2earn}{\color{white}github.com/Demiladepy/learn2earn} \textperiodcentered{} \href{https://team-oyster-lroi.streamlit.app}{\color{white}team-oyster-lroi.streamlit.app}}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=sand,colframe=warm,boxrule=0pt,leftrule=3pt,arc=1mm,left=5mm,right=5mm,top=3mm,bottom=3mm,
+  title={\sffamily\bfseries Key findings},coltitle=warm,colbacktitle=sand,fonttitle=\sffamily\bfseries,attach title to upper={\par\smallskip}]
+\begin{itemize}[leftmargin=1.2em]
+\item \kf{\M{ledger_total_usd_annual}}{of annual public primary and secondary spending, across \M{ledger_countries} countries, buys schooling that produces no measured learning. In the median country \M{median_waste_share_pct} of school time is lost.}
+\item \kf{\M{roi_median_multiple_lmic}$\times$}{In \M{roi_countries_lmic} low- and lower-middle-income countries a learning-adjusted year costs a median \M{roi_median_bau_cost_per_lays_lmic_usd} through today's spending, against about \M{roi_best_buy_cost_per_lays_usd} for the best evidence-backed programmes.}
+\item \kf{\M{m4_countries_off_track} of \M{m4_countries_forecast}}{countries miss a 2030 secondary-enrolment benchmark even at the optimistic end of a calibrated interval; our forecaster beats both a trend and a no-change baseline out of time.}
+\item \kf{\M{m6_proven_top20}}{countries are \emph{proven} top-20 priorities under every admissible weighting and every value in their data uncertainty; no strict top \M{m6_k} survives, and we show why.}
+\item \kf{\M{lays_check_countries}}{countries: the case-file learning data reproduce the World Bank's own formula, every difference \M{lays_check_max_abs_diff} years: the data join is validated.}
+\end{itemize}
+\end{tcolorbox}
 
 \begin{abstract}
-Enrolment has outrun learning: children spend years in school that produce no measurable skill. We build an
-auditable pipeline that (i) prices this learning waste in public spending, (ii) forecasts which countries miss a
-2030 secondary-enrolment benchmark with calibrated uncertainty, (iii) classifies countries by whether their binding
-constraint is access or quality, and (iv) \emph{certifies} a targeting ranking with an SMT solver. Using the organisers'
-case files and World Bank Human Capital Index and EdStats series, we estimate that \M{ledger_total_usd_annual} of
-annual public primary and secondary spending across \M{ledger_countries} countries funds schooling that does not
-translate into learning; in low- and lower-middle-income countries a learning-adjusted year costs a median \M{roi_median_multiple_lmic} times more through business-as-usual spending than through the best evidence-backed programmes. A LightGBM forecaster beats a per-country trend baseline out of time
-(\M{m4_mae_model_pp} vs \M{m4_mae_baseline_pp} percentage points), and conformalized quantile regression lifts
-interval coverage from \M{m4_interval_coverage_raw_pct} to \M{m4_interval_coverage_pct}. Finally, Z3 proves, for every
-admissible weighting and every value inside each country's uncertainty interval, a best and worst rank per country:
-\M{m6_proven_top20} countries are provably in the top 20. Every number in this paper is generated by code and checked
-against the code's output by a claim checker.
+\noindent Enrolment has outrun learning. We build an auditable pipeline that prices the gap in public money, compares it with what
+proven programmes buy, forecasts who misses 2030 with calibrated uncertainty, maps each country's binding constraint to evidence-backed
+interventions, and \emph{certifies} a targeting ranking with an SMT solver. Every number in this paper is generated by code and checked
+against that code's output by a claim checker; all data, code, notebooks and the decision tool are public.
 \end{abstract}
 
 \section{Introduction}
 The Human Capital Index (HCI) separates the years children spend in school from the learning those years produce
-\citep{kraay2018,filmer2020lays}. Learning-adjusted years of school (LAYS) scale expected years of school (EYRS) by
-harmonized test scores (HLO) relative to an advanced benchmark of 625 points: $\LAYS = \EYRS \times \mathrm{HLO}/625$
-\citep{angrist2021nature}. The gap $\EYRS - \LAYS$ is schooling that taxpayers fund but that does not produce measured
-learning. The brief asks us to minimise educational resource waste, improve primary-to-secondary retention and locate where
-sustainability curricula and reusable materials have most impact. We answer with three questions:
-\emph{how much} money is lost to unlearned schooling, \emph{who} will miss 2030 targets, and \emph{where to act first}
-in a way a ministry can defend.
+\citep{kraay2018,filmer2020lays}. Learning-adjusted years of school scale expected years of school by harmonized test scores (HLO)
+relative to a benchmark of 625 points: $\LAYS = \EYRS \times \mathrm{HLO}/625$ \citep{angrist2021nature}. The gap $\EYRS - \LAYS$ is
+schooling that taxpayers fund but that produces no measured learning. The case brief asks us to minimise educational resource waste
+(SDG 12), improve primary-to-secondary retention and locate where sustainability curricula and reusable materials have the most impact.
+We answer four questions a ministry or funder actually faces:
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{How much} public money is lost to unlearned schooling? (\S\ref{sec:ledger})
+\item \textbf{What could it buy instead?} (\S\ref{sec:roi})
+\item \textbf{Who will miss 2030}, and with what confidence? (\S\ref{sec:forecast})
+\item \textbf{Where to act first}, in a way that survives disagreement about priorities and doubts about data? (\S\ref{sec:certify})
+\end{enumerate}
+Our main methodological contribution is the last. Country priority lists usually come from a composite index whose weights are a matter
+of taste and whose ranking can flip under small perturbations \citep{saisana2005composite,oecd2008handbook}. We replace ``a ranking''
+with \emph{what can be proven about the ranking}: each country receives a best and a worst rank that holds for every weighting in
+stated ranges and every data value inside calibrated intervals, decided exactly by Z3 \citep{demoura2008z3}.
 
-The last question is usually answered by a composite index whose weights are a matter of taste, and whose ranking can
-flip under small perturbations \citep{saisana2005composite,oecd2008handbook}. Our contribution is to replace ``a ranking''
-by ``what can be proven about the ranking'': each country gets a best and worst rank that holds for \emph{every} weighting
-in stated ranges and \emph{every} data value within calibrated intervals, decided exactly by an SMT solver
-\citep{demoura2008z3}. This is a deterministic, interval-based analogue of the rank confidence sets of
-\citet{mogstad2024ranks}, who show that country rankings by test scores are far less certain than league tables suggest.
+\section{Related work}
+\paragraph{Measuring learning, not schooling} The HCI \citep{kraay2018} and LAYS \citep{filmer2020lays} made learning-adjusted years a
+standard macro measure; the harmonized learning outcomes behind them are documented in \citet{angrist2021nature}. Learning poverty
+\citep{azevedo2020lp} gives a complementary headcount view. We take these measures as given and price the gap in public spending.
+\paragraph{Cost-effectiveness in education} \citet{angrist2024cgd} compare more than two hundred evaluations in a unified metric, LAYS per
+\$100, finding that targeted instruction and structured pedagogy yield around 3 LAYS per \$100; the GEEAP panel \citep{geeap2020}
+classifies interventions into ``great'', ``good'' and ``bad buys''. We connect these programme-level results to system-level spending.
+\paragraph{Uncertain rankings} \citet{mogstad2024ranks} construct confidence sets for ranks and show that country rankings by test
+scores are far less certain than league tables suggest. Our rank bounds are a deterministic, interval-based analogue that also
+covers uncertainty about the weights of a composite index \citep{saisana2005composite}.
+\paragraph{Calibrated prediction} Conformalized quantile regression \citep{romano2019cqr} and CV+ \citep{barber2021jackknife} give
+distribution-free prediction intervals \citep{angelopoulos2023gentle}; we use the MAPIE implementation \citep{taquet2022mapie} and
+report coverage under time shift, where exchangeability can fail \citep{barber2023beyond}.
 
 \section{Data and audit}
-\paragraph{Sources.} Four organiser case files in Our World in Data format \citep{owid_case}: LAYS (2010--2020),
-out-of-school children by sex (1970--2019), net enrolment by level and sex with tertiary gross enrolment (1820--2021),
-and attainment shares (2015, 2020). We add World Bank series \citep{wb_edstats,wb_lp_repo}: HCI 2017 and 2020
-(EYRS, HLO by sex), GDP per capita, school-age populations, and UIS initial government funding per primary and secondary
-student as a share of GDP per capita, with region and income metadata. Provenance, commits and licences are logged in the
-repository datasheet.
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Source} & \textbf{What we use} \\
+\midrule
+Organiser case files (Our World in Data format) \citep{owid_case} & LAYS 2010--2020; out-of-school children by sex; net enrolment by level and sex; attainment shares \\
+World Bank EdStats export \citep{wb_edstats} & HCI 2017 components, GDP per capita, school-age population, UIS government funding per primary and secondary student \\
+World Bank HCI 2020 and country metadata \citep{wb_lp_repo} & EYRS, LAYS and test scores by sex (2020); region and income group \\
+Angrist et al.\ (2024); GEEAP (2020) \citep{angrist2024cgd,geeap2020} & Cost-effectiveness benchmark (LAYS per \$100) and intervention tiers \\
+\bottomrule
+\end{tabularx}
+\caption{Data sources. Provenance, commits and licences are logged in the repository datasheet.}
+\end{table}
 
-\paragraph{Audit.} We remove \M{aggregate_rows_removed} rows that are regional or income aggregates rather than countries
-(e.g.\ ``Africa'', ``High-income countries'', OECD regions) and \M{placeholder_rows_removed} placeholder or empty rows,
-most of them historical reconstructions before 1970. Out-of-school children are available only as a combined primary and
-secondary count, so we convert them to rates with school-age population. The resulting panel covers
+\paragraph{Audit} We remove \M{aggregate_rows_removed} rows that are regional or income aggregates rather than countries and
+\M{placeholder_rows_removed} placeholder or empty rows, most of them reconstructions before 1970. Out-of-school children are only
+available as a combined primary and secondary count, so we convert them to rates with school-age population. The panel covers
 \M{panel_countries} countries.
-
-\paragraph{Cross-source validation.} The case-file LAYS and the World Bank's EYRS and HLO are independent files. Recomputing
-$\EYRS\times\mathrm{HLO}/625$ reproduces the case-file LAYS for \M{lays_check_countries} countries with a maximum absolute
-difference of \M{lays_check_max_abs_diff} years, so the two sources describe the same quantity and can be joined.
+\paragraph{Cross-source validation} Recomputing $\EYRS\times\mathrm{HLO}/625$ from World Bank files reproduces the case-file LAYS for
+\M{lays_check_countries} countries, every difference \M{lays_check_max_abs_diff} years: the two independent sources
+describe the same quantity and can be joined.
 
 \section{Methods}
-\subsection{Learning waste ledger}
-For country $i$ we use LAYS and EYRS from the same HCI year (mixing vintages would manufacture waste). The waste share
-is $s_i = 1-\LAYS_i/\EYRS_i$. Annual public spending on enrolled students is
-$S_i=\sum_{\ell\in\{\mathrm{pri},\mathrm{sec}\}} x_{i\ell}\,\mathrm{GDPpc}_i\,P_{i\ell}\,n_{i\ell}$, with $x_{i\ell}$
-the funding per student as a share of GDP per capita, $P_{i\ell}$ school-age population and $n_{i\ell}$ net enrolment.
-Learning waste is $W_i = s_i S_i$ per year. A cohort version $s_i\,\bar{x}_i\,\EYRS_i\,P_i$ counts the full school career
-of today's school-age population and is roughly $\EYRS$ times larger; we report it only as a sensitivity
-(\M{ledger_total_usd_cohort}).
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 6mm,
+  box/.style={draw=accent!60,fill=soft,rounded corners=2pt,font=\sffamily\scriptsize,align=center,minimum height=9mm,text width=22mm},
+  key/.style={draw=warm,fill=sand,rounded corners=2pt,font=\sffamily\scriptsize\bfseries,align=center,minimum height=9mm,text width=26mm},
+  arr/.style={-{Stealth[length=2mm]},draw=ink!60,thick}]
+\node[box] (case) {4 case files};
+\node[box,right=of case] (wb) {World Bank EdStats\\and HCI 2020};
+\node[box,right=of wb] (ev) {Cost-effectiveness\\evidence};
+\node[box,below=8mm of $(case)!0.5!(wb)$,text width=40mm] (panel) {M1 audit, clean panel,\\cross-source check};
+\node[box,below=9mm of panel,xshift=-36mm] (ledger) {M2 ledger\\\$ waste};
+\node[box,right=4mm of ledger] (ret) {M3 retention\\by sex};
+\node[box,right=4mm of ret] (fc) {M4 forecast\\+ conformal};
+\node[box,right=4mm of fc] (typ) {M5 typology\\+ smart buys};
+\node[box,right=4mm of typ] (roi) {M10 cost per\\learning year};
+\node[key,below=9mm of ret,xshift=14mm] (cert) {M6 proven rank ranges (Z3)};
+\node[box,below=8mm of cert,xshift=-30mm] (app) {Decision tool\\(live)};
+\node[box,below=8mm of cert,xshift=0mm] (paper) {Paper, deck\\notebooks};
+\node[box,below=8mm of cert,xshift=30mm] (chk) {Claim checker\\+ tests};
+\draw[arr] (case) -- (panel); \draw[arr] (wb) -- (panel);
+\foreach \n in {ledger,ret,fc,typ} \draw[arr] (panel) -- (\n);
+\draw[arr] (panel.east) -| (roi.north); \draw[arr] (ev) |- ($(roi.north)+(0,4mm)$) -- (roi.north);
+\foreach \n in {ledger,ret,fc} \draw[arr] (\n) -- (cert);
+\foreach \n in {app,paper,chk} \draw[arr] (cert) -- (\n);
+\end{tikzpicture}
+\caption{One pipeline: every number flows from audited data to a proven ranking, the live tool and this paper. A full rebuild from raw
+files runs in under five minutes.}\label{fig:pipeline}
+\end{figure}
 
-\subsection{Forecasting secondary enrolment to 2030}
-We build pairs (country, origin year $t$, horizon $h$) with features observed at or before $t$ only: current secondary net
-enrolment, its five-year trend, primary enrolment, gender parity, log GDP per capita and $h$. LightGBM \citep{ke2017lightgbm}
-is constrained to be monotone in current enrolment and income. Validation is strictly out of time: training targets up to 2014,
-test targets after 2016 from origins up to 2014. Prediction intervals use conformalized quantile regression
-\citep{romano2019cqr} as implemented in MAPIE \citep{taquet2022mapie}, calibrated on the latest training years.
-Because the test period is shifted in time, exchangeability can fail \citep{barber2023beyond}; we therefore report
-empirical out-of-time coverage. Drivers are TreeSHAP attributions \citep{lundberg2017shap}.
+\subsection{Learning waste ledger}\label{sec:ledger}
+For country $i$ we use LAYS and EYRS from the same HCI year (mixing vintages would manufacture waste). The waste share is
+$s_i = 1-\LAYS_i/\EYRS_i$. Annual public spending on enrolled students is
+$S_i=\sum_{\ell\in\{\mathrm{pri},\mathrm{sec}\}} x_{i\ell}\,\mathrm{GDPpc}_i\,P_{i\ell}\,n_{i\ell}$, with $x_{i\ell}$ the funding per
+student as a share of GDP per capita, $P_{i\ell}$ school-age population and $n_{i\ell}$ net enrolment. Learning waste is $W_i = s_i S_i$
+per year. A cohort version counts the full school career of today's school-age population and is roughly $\EYRS$ times larger; we report
+it only as a sensitivity (\M{ledger_total_usd_cohort}).
 
-\subsection{Typology}
-Countries are split at the median of access gap ($100-$ secondary net enrolment) and learning gap ($s_i$), giving four
-types mapped to interventions: retention first, quality first (curricula and reusable materials), double gap, and sustain.
+\subsection{Learning return on investment}\label{sec:roi}
+A school year in country $i$ produces $\LAYS_i/\EYRS_i$ of a learning-adjusted year. Dividing public spending per enrolled student by
+this share gives the business-as-usual (BAU) public cost of one learning-adjusted year. We compare it with programmes that target
+instruction to learning level or use structured lesson plans with linked materials, which yield ``on average around 3 additional LAYS
+per \$100'' \citep{angrist2024cgd}, about \M{roi_best_buy_cost_per_lays_usd} per LAYS. BAU is an average system cost and the benchmark
+a marginal programme cost, so the ratio shows where the next dollar is likely to buy more learning, not that schools could be replaced.
 
-\subsection{Learning return on investment}
-A school year in country $i$ produces $\LAYS_i/\EYRS_i$ of a learning-adjusted year. Dividing public spending per enrolled
-student by this share gives the business-as-usual (BAU) public cost of one learning-adjusted year. We compare it with the
-evidence on what targeted programmes buy: targeting instruction to learning level or structured lesson plans with linked
-materials yield ``on average around 3 additional LAYS per \$100'' \citep{angrist2024cgd}, about \M{roi_best_buy_cost_per_lays_usd}
-per LAYS. Each typology class is mapped to the Smart Buys tiers of \citet{geeap2020}. BAU is an average system cost and the
-benchmark a marginal programme cost, so the ratio indicates where the next dollar is likely to buy more learning, not that
-schools could be replaced; programme gains are context-specific and not additive.
+\subsection{Forecasting secondary enrolment to 2030}\label{sec:forecast}
+We build pairs (country, origin year $t$, horizon $h$) with features observed at or before $t$ only: current secondary net enrolment,
+its five-year trend, primary enrolment, gender parity, log GDP per capita and $h$. LightGBM \citep{ke2017lightgbm} is constrained to be
+monotone in current enrolment and income. Validation is strictly out of time: training targets up to 2014, test targets after 2016 from
+origins up to 2014. Intervals use conformalized quantile regression \citep{romano2019cqr,taquet2022mapie}, calibrated on long-horizon
+pairs that mimic the forecasting task. Countries without secondary enrolment data since 2010 get no forecast. Drivers are TreeSHAP
+attributions \citep{lundberg2017shap}.
 
-\subsection{Certified targeting}
-The priority score is $\sigma_i(w)=\sum_{c} w_c x_{ic}$ over four components scaled to $[0,1]$: children in school
-without learning (log scale), learning gap, access gap and the forecast shortfall from the 2030 benchmark. Weights are
-only known to lie in a polytope $\mathcal{W}=\{w: a_c\le w_c\le b_c,\ \sum_c w_c=1\}$, and each $x_{ic}$ only within
-$[\ell_{ic},u_{ic}]$: learning-data age for the learning gap, conformal intervals for the forecast, and for the
-\M{m6_imputed_access_n} countries with no enrolment series a CV+ conformal interval \citep{barber2021jackknife} from
-out-of-school rate, learning and income (out-of-fold error \M{m6_impute_cv_mae_pp} points).
+\subsection{Typology and evidence-backed buys}
+Countries are split at the median access gap ($100-$ secondary net enrolment) and learning gap ($s_i$), giving four types: retention
+first, quality first, double gap, and sustain. Each type is mapped to the Smart Buys tiers of \citet{geeap2020}.
+
+\subsection{Certified targeting}\label{sec:certify}
+The priority score is $\sigma_i(w)=\sum_{c} w_c x_{ic}$ over four components on a common scale: children in school without learning
+(log scale), learning gap, access gap and the forecast shortfall from the 2030 benchmark. Weights are only known to lie in a polytope
+$\mathcal{W}=\{w: a_c\le w_c\le b_c,\ \sum_c w_c=1\}$, and each $x_{ic}$ only within $[\ell_{ic},u_{ic}]$: learning-data age for the
+learning gap, conformal intervals for the forecast, and for the \M{m6_imputed_access_n} countries with no enrolment series a CV+
+conformal interval \citep{barber2021jackknife} (out-of-fold error \M{m6_impute_cv_mae_pp} points). Intervals are never clipped, so the
+proofs cover all of each country's uncertainty.
 
 \begin{proposition}
 Country $i$ can fall out of the top $k$ for some $w\in\mathcal{W}$ and some values in the intervals if and only if
 $\exists\, w\in\mathcal{W}:\ \#\{j\ne i: \sum_c w_c(u_{jc}-\ell_{ic})>0\}\ge k$.
 \end{proposition}
 \begin{proof}[Sketch]
-For fixed $w\ge 0$ and independent intervals, $\sigma_i$ is minimised at $\ell_i$ and every rival's score is maximised at
-$u_j$; any other assignment can only reduce the number of rivals above $i$. The condition is therefore necessary and
-sufficient.
+For fixed $w\ge 0$ and independent intervals, $\sigma_i$ is minimised at $\ell_i$ and every rival is maximised at $u_j$; any other
+assignment can only reduce the number of rivals above $i$.
 \end{proof}
-The condition is linear real arithmetic with a cardinality constraint, which Z3 decides exactly; rivals whose comparison
-does not depend on $w$ are settled in closed form by the extreme points of $\mathcal{W}$. The symmetric condition decides
-whether $i$ can enter the top $k$. Binary search over $k$ yields a proven best and worst rank for every country. A Monte Carlo
-check over random weights and values never contradicts a certificate.
+The condition is linear real arithmetic with a cardinality constraint, which Z3 decides exactly; rivals whose comparison does not
+depend on $w$ are settled in closed form at the extreme points of $\mathcal{W}$. The symmetric condition decides whether $i$ can enter
+the top $k$, and binary search over $k$ yields a proven best and worst rank for every country.
 
 \section{Results}
-\paragraph{Learning waste.} The median country loses \M{median_waste_share_pct} of its schooling to the learning gap
-(\M{median_lost_years} years). Annual waste totals \M{ledger_total_usd_annual}; the ten largest countries hold
-\M{ledger_top10_share_pct} of it, led by \M{ledger_top_country}. Absolute dollars track spending, so they point at
-high-income systems; for targeting we use learning and access shortfalls instead (Figure~\ref{fig:ledger}).
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} \\
+\midrule
+Annual public spending on schooling that produces no measured learning & \M{ledger_total_usd_annual} \\
+Median share of school time without learning (learning-adjusted vs expected years) & \M{median_waste_share_pct} \\
+Median BAU cost of a learning-adjusted year, low and lower-middle income & \M{roi_median_bau_cost_per_lays_lmic_usd} \\
+\quad vs best evidence-backed programmes & \M{roi_best_buy_cost_per_lays_usd} \\
+Drop in net enrolment from primary to secondary, median: girls / boys (points) & \M{median_transition_gap_f_pp} / \M{median_transition_gap_m_pp} \\
+Children and youth of primary and secondary age out of school & \M{oos_total_latest} \\
+Countries off track for the 2030 benchmark (of those forecast) & \M{m4_countries_off_track} of \M{m4_countries_forecast} \\
+Countries proven top 20 / top 30 & \M{m6_proven_top20} / \M{m6_proven_top30} \\
+Future output a year at stake from unlearned schooling (HCI framework) & \M{econ_total_future_gdp_at_stake_usd} \\
+\bottomrule
+\end{tabularx}
+\caption{Headline results. Every value is read from \texttt{results/metrics.json}.}\label{tab:results}
+\end{table}
+
+\paragraph{Learning waste} Annual waste totals \M{ledger_total_usd_annual}; the ten largest countries hold \M{ledger_top10_share_pct} of
+it, led by \M{ledger_top_country}. Absolute dollars track spending and therefore point at high-income systems, so for targeting we use
+learning and access shortfalls instead (Figure~\ref{fig:ledger}).
 
 \begin{figure}[!htbp]
 \centering
 \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{m2_access_vs_learning.pdf}\end{subfigure}\hfill
 \begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{m2_ledger_top15.pdf}\end{subfigure}
-\caption{Left: expected versus learning-adjusted years; the vertical distance to the diagonal is unlearned schooling.
-Right: annual public spending on unlearned schooling, top 15 countries.}\label{fig:ledger}
+\caption{Left: expected versus learning-adjusted years; the distance below the diagonal is unlearned schooling. Right: annual public
+spending on unlearned schooling, top 15 countries.}\label{fig:ledger}
 \end{figure}
 
-\paragraph{Retention and gender.} Median net enrolment falls by \M{median_transition_gap_f_pp} points for girls and
-\M{median_transition_gap_m_pp} for boys between primary and secondary. In \M{countries_gpi_below_097} countries girls'
-secondary enrolment is below the parity band. \M{oos_total_latest} children and youth of primary and secondary age are out
-of school in the latest data.
+\paragraph{Return on the next dollar} Across \M{roi_countries_lmic} low- and lower-middle-income countries, a learning-adjusted year
+costs a median \M{roi_median_bau_cost_per_lays_lmic_usd} through current spending, \M{roi_median_multiple_lmic} times the best-buy
+benchmark; in \M{roi_share_above_conservative_lmic_pct} of them it exceeds even a conservative \$100 per LAYS (Figure~\ref{fig:roi}).
+The evidence also answers the brief's question on reusable materials: textbooks and other inputs provided alone are a ``bad buy'',
+while the same materials linked to structured lesson plans and teacher support are a ``good buy'' \citep{geeap2020}.
 
-\paragraph{Who misses 2030.} The model's out-of-time error is \M{m4_mae_model_pp} points against \M{m4_mae_baseline_pp}
-for the trend baseline. Raw quantile bands under-cover (\M{m4_interval_coverage_raw_pct} for a nominal 80\%); conformal
-calibration brings coverage to \M{m4_interval_coverage_pct}. \M{m4_countries_off_track} countries are below the benchmark
-even at the upper end of their interval (Figure~\ref{fig:forecast}).
+\begin{figure}[!htbp]
+\centering\includegraphics[width=0.78\linewidth]{m10_cost_per_lays.pdf}
+\caption{Business-as-usual public cost of a learning-adjusted year in the twenty-five largest low- and lower-middle-income systems,
+against the best-buy benchmark of about 3 LAYS per \$100 \citep{angrist2024cgd}.}\label{fig:roi}
+\end{figure}
+
+\paragraph{Retention and gender} Median net enrolment falls by \M{median_transition_gap_f_pp} points for girls and
+\M{median_transition_gap_m_pp} for boys between primary and secondary; in \M{countries_gpi_below_097} countries girls' secondary
+enrolment is below the parity band.
+
+\paragraph{Who misses 2030} \M{m4_countries_off_track} of \M{m4_countries_forecast} countries are below the benchmark even at the upper
+end of their interval (Figure~\ref{fig:forecast}). Validation is in Table~\ref{tab:eval}.
 
 \begin{figure}[!htbp]
 \centering
-\begin{subfigure}{0.55\linewidth}\includegraphics[width=\linewidth]{m4_who_misses_2030.pdf}\end{subfigure}\hfill
-\begin{subfigure}{0.43\linewidth}\includegraphics[width=\linewidth]{m4_shap_drivers.pdf}\end{subfigure}
+\begin{subfigure}{0.56\linewidth}\includegraphics[width=\linewidth]{m4_who_misses_2030.pdf}\end{subfigure}\hfill
+\begin{subfigure}{0.42\linewidth}\includegraphics[width=\linewidth]{m4_shap_drivers.pdf}\end{subfigure}
 \caption{2030 secondary net enrolment forecasts with conformal intervals (left) and mean absolute SHAP attributions (right).}
 \label{fig:forecast}
 \end{figure}
 
-\paragraph{Four kinds of countries.} \M{typology_n_double_gap} countries face both gaps, \M{typology_n_retention_first}
-mainly an access gap, \M{typology_n_quality_first} mainly a learning gap, and \M{typology_n_sustain} neither
-(Figure~\ref{fig:rank}, left).
+\paragraph{Four kinds of countries} \M{typology_n_double_gap} countries face both gaps, \M{typology_n_retention_first} mainly an access
+gap, \M{typology_n_quality_first} mainly a learning gap and \M{typology_n_sustain} neither.
 
-\paragraph{Certified ranking.} No country is provably in the top \M{m6_k}: around twenty high-need countries are close
-enough that admissible weights reorder them. Rank bounds are informative nonetheless (Figure~\ref{fig:bounds}). \M{m6_proven_top20} countries
-are provably in the top 20 and \M{m6_proven_top30} in the top 30; the tightest worst-case rank is \M{m6_best_worst_rank}
-(\M{m6_best_worst_rank_country}). Under worst-case treatment of missing data instead of conformal imputation, the number
-of uncertain countries rises from \M{m6_uncertain} to \M{m6_worstcase_uncertain}, which quantifies the value of filling data gaps.
+\paragraph{Where to act first, proven} No country is provably in the top \M{m6_k}: around twenty high-need countries are close enough
+that admissible weights reorder them. \M{m6_proven_top20} countries are provably in the top 20 and \M{m6_proven_top30} in the top 30;
+the tightest worst-case rank is \M{m6_best_worst_rank} (\M{m6_best_worst_rank_country}) (Figure~\ref{fig:bounds}).
 
 \begin{figure}[!htbp]
-\centering\includegraphics[width=0.8\linewidth]{m6_rank_bounds.pdf}
-\caption{Proven rank ranges. Each bar spans every rank the country can take for some admissible weighting and some
-data values inside its intervals; the dot is the rank at mid-range weights. Bounds are decided exactly by Z3.}\label{fig:bounds}
+\centering\includegraphics[width=0.78\linewidth]{m6_rank_bounds.pdf}
+\caption{Proven rank ranges. Each bar spans every rank the country can take for some admissible weighting and some data values inside
+its intervals; the dot is the rank at mid-range weights. Bounds are decided exactly by Z3.}\label{fig:bounds}
 \end{figure}
 
-\begin{figure}[!htbp]
-\centering
-\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{m5_typology.pdf}\end{subfigure}\hfill
-\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{m6_certified_rank.pdf}\end{subfigure}
-\caption{Left: access-by-learning typology. Right: priority scores with uncertainty at mid weights.}\label{fig:rank}
-\end{figure}
+\section{Validation and robustness}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Out-of-time test (targets after 2016, origins up to 2014)} & \textbf{Value} \\
+\midrule
+Mean absolute error, LightGBM model (points) & \M{m4_mae_model_pp} \\
+Mean absolute error, per-country trend baseline & \M{m4_mae_baseline_pp} \\
+Mean absolute error, no-change baseline & \M{m4_mae_persistence_pp} \\
+Coverage of the nominal 80\% interval: raw quantile band & \M{m4_interval_coverage_raw_pct} \\
+Coverage of the nominal 80\% interval: conformalized & \M{m4_interval_coverage_pct} \\
+\bottomrule
+\end{tabular}
+\caption{Forecast validation. The model beats both baselines; conformal calibration closes most of the coverage gap.}\label{tab:eval}
+\end{table}
 
-\paragraph{Return on the next dollar.} Across \M{roi_countries_lmic} low- and lower-middle-income countries, the median
-BAU public cost of a learning-adjusted year is \M{roi_median_bau_cost_per_lays_lmic_usd}, \M{roi_median_multiple_lmic} times the
-best-buy benchmark; in \M{roi_share_above_conservative_lmic_pct} of them it exceeds even a conservative \$100 per LAYS
-(Figure~\ref{fig:roi}). The evidence also answers the brief's question on reusable materials: textbooks and other inputs
-provided alone are a ``bad buy'', while the same materials linked to structured lesson plans and teacher support are a
-``good buy'' \citep{geeap2020}.
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Horizon.} The model is validated on forecasts up to 12 years ahead; \M{m4_countries_beyond_horizon} of
+\M{m4_countries_forecast} countries need a longer horizon to reach 2030, including \M{m4_countries_off_track_beyond_horizon} of the
+\M{m4_countries_off_track} off-track countries. Their forecasts are flagged as indicative.
+\item \textbf{Missing data.} Under worst-case treatment (any value for a missing component) the number of countries whose top-\M{m6_k}
+status is uncertain rises from \M{m6_uncertain} to \M{m6_worstcase_uncertain}: the value of filling data gaps.
+\item \textbf{Proof checks.} Property tests compare the solver with dense random sampling and a linear-programming solver; a Monte
+Carlo check over random weights and values never contradicts a certificate.
+\item \textbf{Economic sensitivity.} With the HCI's conservative return of 8\% per school year the future output at stake is
+\M{econ_total_future_gdp_at_stake_usd}; with the literature-average 10.1\% it is \M{econ_total_future_gdp_at_stake_usd_hi}.
+\end{itemize}
 
-\begin{figure}[!htbp]
-\centering\includegraphics[width=0.8\linewidth]{m10_cost_per_lays.pdf}
-\caption{Business-as-usual public cost of a learning-adjusted year in the twenty-five largest low- and lower-middle-income school
-systems, against the best-buy benchmark of about 3 LAYS per \$100 \citep{angrist2024cgd}.}\label{fig:roi}
-\end{figure}
-
-\paragraph{Economic cost.} Inside the HCI framework, unlearned years imply a median future productivity shortfall of
-\M{econ_median_shortfall_pct} per child, or \M{econ_total_future_gdp_at_stake_usd} of annual output once today's
-school-age children work. This uses the HCI's return of 8\% per school year, which is deliberately at the low end of the
-literature \citep{kraay2018}; with the literature-average return of 10.1\%, the figure is \M{econ_total_future_gdp_at_stake_usd_hi}.
+\section{Policy implications}
+\begin{tcolorbox}[colback=soft,colframe=accent,boxrule=0pt,leftrule=3pt,arc=1mm,left=4mm,right=4mm,top=2mm,bottom=2mm]
+\small
+\textbf{Retention first:} give families information on the returns to school, reduce travel time, target scholarships at dropout risk.
+\textbf{Quality first:} structured lesson plans with linked reusable materials and teacher coaching; teach to learning level.
+\textbf{Double gap:} pair cheap information with targeted instruction so that new enrollees actually learn.
+\textbf{Sustain:} protect spending and invest in quality pre-primary.
+In every case, inputs alone (textbooks, devices, grants) are the weakest buy \citep{geeap2020,angrist2024cgd}.
+\end{tcolorbox}
 
 \section{Limitations}
-LAYS exists for few years, and the HCI uses the latest available test per country, so learning data can be several years
-old. The data years also differ: learning outcomes are from the 2020 HCI, while funding per student comes from the
-latest year up to 2018 (2016 for the median country) and GDP per capita from 2018, so the dollar ledger is in late-2010s
-prices. Forecasts are made only for the \M{m4_countries_forecast} countries with secondary enrolment observed since 2010;
-\M{m4_countries_stale} countries whose latest observation is older get none. Funding per student is reported for fewer countries than learning outcomes, which limits the dollar ledger to
-\M{ledger_countries} countries. Enrolment is not completion. Our intervals encode stated assumptions; the proofs guarantee
-conclusions \emph{given} those intervals, not the intervals themselves. Nothing here identifies the causal effect of an
-intervention; the typology maps constraints to plausible levers, to be tested.
+LAYS exists for few years, and the HCI uses the latest available test per country, so learning data can be several years old. Learning
+outcomes are from the 2020 HCI, while funding per student comes from the latest year up to 2018 and GDP per capita from 2018, so the
+ledger is in late-2010s prices. Enrolment is not completion. Our intervals encode stated assumptions; the proofs guarantee conclusions
+\emph{given} those intervals, not the intervals themselves. Nothing here identifies the causal effect of a programme in a given country.
 
 \section{Reproducibility}
-All code, data provenance and a claim checker are public at \url{https://github.com/Demiladepy/learn2earn}; the decision tool runs at \url{https://team-oyster-lroi.streamlit.app}. \texttt{python run\_all.py} rebuilds every number in this paper
-from raw files; \texttt{check\_claims.py} fails if any number in the paper or deck differs from \texttt{metrics.json}.
+\texttt{python run\_all.py} rebuilds every number in this paper from raw files; \texttt{check\_claims.py} fails if any number in the
+paper or deck differs from \texttt{metrics.json}; \texttt{pytest} runs the solver property tests. Code, data provenance, notebooks and
+the decision tool: \url{https://github.com/Demiladepy/learn2earn} and \url{https://team-oyster-lroi.streamlit.app}.
 
-\clearpage
 \bibliographystyle{plainnat}
-\bibliography{refs}
+{\small\bibliography{refs}}
 \end{document}

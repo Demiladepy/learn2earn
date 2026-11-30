@@ -33,6 +33,8 @@ NUM = re.compile(r"(?<![\w.])\$?\d(?:[\d,]*\d)?(?:\.\d+)?%?(?:\s(?:million|billi
 def strip_tex(src: str) -> str:
     src = re.sub(r"(?<!\\)%.*", "", src)                                   # comments
     src = re.sub(r"(?<!\\)\$[^$]*\$", " ", src)                               # inline math: formulas, not claims
+    src = re.sub(r"![0-9]+!?", " ", src)                                    # xcolor mixes such as white!70!accent
+    src = re.sub(r"\\fontsize\{[^}]*\}\{[^}]*\}", " ", src)                 # font sizes
     src = re.sub(r"\\(cite[pt]?|label|ref|bibliography\w*)\{[^}]*\}", " ", src)
     src = re.sub(r"\\begin\{(note|comment)\}.*?\\end\{\1\}", "", src, flags=re.S)
     src = re.sub(r"\\note\{[^}]*\}", "", src)

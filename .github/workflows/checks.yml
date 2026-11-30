@@ -1,0 +1,19 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  tests-and-claims:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-pipeline.txt
+      - name: Solver property tests
+        run: python -m pytest tests -q
+      - name: Every number in the paper traces to results/metrics.json
+        run: python check_claims.py paper/lroi_paper.tex

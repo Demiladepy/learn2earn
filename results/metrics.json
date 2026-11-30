@@ -49,11 +49,11 @@
   },
   {
     "name": "lays_check_max_abs_diff",
-    "value": 1.096267713052157e-06,
-    "unit": "years",
+    "value": "below 0.01",
+    "unit": "text",
     "source": "World Bank HCI (LAYS, EYRS), WDI (spend, GDP, population); team calculation",
     "method": "Max |LAYS (case file) - EYRS x HLO/625 (World Bank)| over countries; verifies the two sources agree",
-    "display": "0.0"
+    "display": "below 0.01"
   },
   {
     "name": "ledger_countries",

@@ -73,6 +73,18 @@ ui.kpis([
     (mv("m6_proven_top20"), "countries proven top-20 priorities under every weighting and data scenario"),
 ])
 
+ui.cta([("Vote for Team Oyster", "https://www.10alytics.io/hackathon/vote", True),
+        ("Read the paper (PDF)", "app/static/lroi_paper.pdf", False),
+        ("Code, notebooks and data", "https://github.com/Demiladepy/learn2earn", False)])
+ui.judges([
+    ("For data judges", f"Real World Bank data, cross-checked: the case-file learning data match the World Bank formula for "
+                        f"{mv('lays_check_countries')} countries, every difference {mv('lays_check_max_abs_diff')} years. Every source and cleaning rule is logged."),
+    ("For product judges", "One question per tab. A ministry picks its country, sees what its money buys, what to buy instead, "
+                           "and tests a scenario. Works on a phone."),
+    ("For engineering judges", "One command rebuilds every number from raw files in under five minutes. Solver property tests, "
+                               "Z3 proofs and a claim checker that fails if any figure drifts from the code."),
+])
+
 meta = pd.read_csv(config.COUNTRY_META_FILE)[["countrycode", "incomelevelname", "regionname"]] \
     if config.COUNTRY_META_FILE.exists() else pd.DataFrame(columns=["countrycode", "incomelevelname", "regionname"])
 base = (D["ledger"][["iso3", "entity", "eyrs", "lays", "waste_share", "school_age_pop"]]
@@ -254,8 +266,17 @@ with tab_scen:
 # ------------------------------------------------------------------ method
 with tab_method:
     ui.finding("Method & data", "Every number traces to code and a cited source",
-               "Read the <a href='https://github.com/Demiladepy/learn2earn/blob/main/paper/lroi_paper.pdf' target='_blank'>research paper</a>, "
-               "browse the <a href='https://github.com/Demiladepy/learn2earn' target='_blank'>code and notebooks</a>, or open the documents below.")
+               "Read the research paper below, browse the <a href='https://github.com/Demiladepy/learn2earn' target='_blank'>code and "
+               "notebooks</a>, or open the method documents.")
+    pages = sorted((Path(__file__).resolve().parent / "static").glob("paper_p*.png"))
+    pdf = Path(__file__).resolve().parent / "static" / "lroi_paper.pdf"
+    c1, c2 = st.columns([1, 3])
+    if pdf.exists():
+        c1.download_button("Download the paper (PDF)", pdf.read_bytes(), "LROI_TeamOyster_paper.pdf", mime="application/pdf")
+        c2.markdown("<a href='app/static/lroi_paper.pdf' target='_blank'>Open the PDF in a new tab</a>", unsafe_allow_html=True)
+    with st.container(height=900, border=True):   # page images load on every device, unlike embedded PDFs
+        for pg in pages:
+            st.image(str(pg), use_container_width=True)
     for f in ["evidence.md", "datasheet.md", "model_card.md", "proof_report.md"]:
         p = config.DOCS / f
         if p.exists():
