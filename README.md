@@ -10,7 +10,9 @@ Public money should produce measurable learning, and every targeting decision sh
 
 | | |
 |---|---|
+| **Judge brief (one page)** | [SUBMISSION.md](SUBMISSION.md): every rubric criterion and every brief ask, with evidence |
 | Live decision tool | https://team-oyster-lroi.streamlit.app |
+| Impact assessment | [docs/impact_assessment.md](docs/impact_assessment.md) |
 | Pitch deck | 12-slide PDF, submitted on the portal |
 | Research paper | [paper/lroi_paper.pdf](paper/lroi_paper.pdf) (6 pages; LaTeX source alongside) |
 | Demo video | [demo.mp4](demo.mp4) |
