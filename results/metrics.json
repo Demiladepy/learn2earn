@@ -289,11 +289,11 @@
   },
   {
     "name": "m6_solver_seconds",
-    "value": 175.5,
+    "value": 111.4,
     "unit": "s",
     "source": "Team calculation from M2-M4 outputs; proof by Z3 SMT solver",
     "method": "Wall time of all Z3 proofs",
-    "display": "175.5"
+    "display": "111.4"
   },
   {
     "name": "m6_uncertain",
