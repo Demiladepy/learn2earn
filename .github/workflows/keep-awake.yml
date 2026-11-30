@@ -1,0 +1,17 @@
+name: keep-awake
+on:
+  schedule:
+    - cron: "17 */4 * * *"   # every 4 hours; Streamlit sleeps free apps after ~12 h without visitors
+  workflow_dispatch:
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Visit the app and wake it if asleep
+        run: node tools/keep_awake.js https://team-oyster-lroi.streamlit.app/
