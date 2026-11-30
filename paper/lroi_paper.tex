@@ -48,30 +48,44 @@
 \thispagestyle{empty}
 % ------------------------------------------------------------------ title block
 \begin{tcolorbox}[colback=ink,colframe=ink,arc=3mm,left=7mm,right=7mm,top=6mm,bottom=6mm]
-{\color{white!70!accent}\sffamily\small\bfseries 10ALYTICS GLOBAL HACKATHON 2026 \textperiodcentered{} EDUCATION TRACK \textperiodcentered{} SDG 4 \& 12}\\[0.6em]
+{\color{white!70!accent}\sffamily\footnotesize\bfseries 10ALYTICS GLOBAL HACKATHON 2026 \textperiodcentered{} EDUCATION TRACK \textperiodcentered{} SDG 4 \& 12 \hfill RESEARCH PAPER}\\[0.9em]
 {\color{white}\sffamily\bfseries\fontsize{24}{28}\selectfont Learning Return on Investment}\\[0.35em]
-{\color{white!85!accent}\large Pricing schooling that produces no learning, and proving where to act first}\\[1em]
+{\color{white!85!accent}\large What the school budget buys, and where the next dollar earns most}\\[0.4em]
+{\color{warm!80!white}\rule{18mm}{1.2pt}}\\[0.6em]
 {\color{white}\sffamily\bfseries Team Oyster:} {\color{white!85!accent} Demilade Ayeku \textperiodcentered{} Noah Folakemi Oyebola \textperiodcentered{} Ayooluwa Osisanwo}\\[0.2em]
 {\color{white!70!accent}\small Code, data and live tool: \href{https://github.com/Demiladepy/learn2earn}{\color{white}github.com/Demiladepy/learn2earn} \textperiodcentered{} \href{https://team-oyster-lroi.streamlit.app}{\color{white}team-oyster-lroi.streamlit.app}}
 \end{tcolorbox}
 
-\begin{tcolorbox}[colback=sand,colframe=warm,boxrule=0pt,leftrule=3pt,arc=1mm,left=5mm,right=5mm,top=3mm,bottom=3mm,
-  title={\sffamily\bfseries Key findings},coltitle=warm,colbacktitle=sand,fonttitle=\sffamily\bfseries,attach title to upper={\par\smallskip}]
-\begin{itemize}[leftmargin=1.2em]
-\item \kf{\M{ledger_total_usd_annual}}{of annual public primary and secondary spending, across \M{ledger_countries} countries, buys schooling that produces no measured learning. In the median country \M{median_waste_share_pct} of school time is lost.}
-\item \kf{\M{roi_median_multiple_lmic}$\times$}{In \M{roi_countries_lmic} low- and lower-middle-income countries a learning-adjusted year costs a median \M{roi_median_bau_cost_per_lays_lmic_usd} through today's spending, against about \M{roi_best_buy_cost_per_lays_usd} for the best evidence-backed programmes.}
-\item \kf{\M{m4_countries_off_track} of \M{m4_countries_forecast}}{countries miss a 2030 secondary-enrolment benchmark even at the optimistic end of a calibrated interval; our forecaster beats both a trend and a no-change baseline out of time.}
-\item \kf{\M{m6_proven_top20}}{countries are \emph{proven} top-20 priorities under every admissible weighting and every value in their data uncertainty; no strict top \M{m6_k} survives, and we show why.}
-\item \kf{\M{lays_check_countries}}{countries: the case-file learning data reproduce the World Bank's own formula, every difference \M{lays_check_max_abs_diff} years: the data join is validated.}
-\end{itemize}
-\end{tcolorbox}
+% ------------------------------------------------------------------ key findings: five stat tiles
+\newcommand{\stat}[2]{%
+  \begin{tcolorbox}[colback=white,colframe=ink!12,boxrule=0.6pt,arc=2mm,left=3.2mm,right=3mm,top=2.6mm,bottom=2.6mm,
+                    before upper={\raggedright}]
+  {\sffamily\bfseries\color{accent}\fontsize{19}{21}\selectfont #1}\par\vspace{1.4mm}
+  {\sffamily\footnotesize\color{ink!85}#2}
+  \end{tcolorbox}}
+\vspace{1mm}
+{\sffamily\bfseries\color{warm}\small KEY FINDINGS}\par\vspace{1.5mm}
+\begin{tcbraster}[raster columns=3,raster equal height,raster column skip=2.5mm,raster row skip=2.5mm]
+\stat{\M{ledger_total_usd_annual}}{of public primary and secondary spending a year buys school time that produces no measured learning (\M{ledger_countries} countries).}
+\stat{\M{roi_median_multiple_lmic}\,\texttimes}{better return on the next dollar: a learning-adjusted year costs \M{roi_best_buy_cost_per_lays_usd} through proven programmes, \M{roi_median_bau_cost_per_lays_lmic_usd} through today's spending.}
+\stat{\M{m4_countries_off_track} of \M{m4_countries_forecast}}{countries miss the 2030 secondary-enrolment benchmark even at the optimistic end of a calibrated interval.}
+\end{tcbraster}
+\vspace{2.5mm}
+\begin{tcbraster}[raster columns=2,raster equal height,raster column skip=2.5mm]
+\stat{\M{m6_proven_top20} countries}{are proven top-20 priorities under every fair weighting and every value in their data uncertainty. No strict top \M{m6_k} survives.}
+\stat{\M{lays_check_countries} of \M{lays_check_countries}}{countries: case-file learning data reproduce the World Bank's own formula, every difference \M{lays_check_max_abs_diff} years.}
+\end{tcbraster}
 
-\begin{abstract}
-\noindent Enrolment has outrun learning. We build an auditable pipeline that prices the gap in public money, compares it with what
-proven programmes buy, forecasts who misses 2030 with calibrated uncertainty, maps each country's binding constraint to evidence-backed
-interventions, and \emph{certifies} a targeting ranking with an SMT solver. Every number in this paper is generated by code and checked
-against that code's output by a claim checker; all data, code, notebooks and the decision tool are public.
-\end{abstract}
+\vspace{3mm}
+\begin{tcolorbox}[enhanced,colback=soft,colframe=soft,boxrule=0pt,arc=2mm,left=5mm,right=5mm,top=3mm,bottom=3mm]
+{\sffamily\bfseries\color{accent}\small ABSTRACT}\par\vspace{1mm}
+\small Enrolment has outrun learning, and education budgets pay for both. We build an auditable pipeline that prices school time
+without learning in public money, compares it with what proven programmes buy, forecasts who misses 2030 with calibrated
+uncertainty, maps each country's binding constraint to evidence-backed investments, and \emph{proves} a targeting ranking with an
+SMT solver. The result is a decision tool for ministries of finance and education and for funders: what the budget buys today,
+where the next dollar earns most, and where to invest first. Every number in this paper is generated by code and checked against
+that code's output; all data, code, notebooks and the tool are public.
+\end{tcolorbox}
 
 \section{Introduction}
 The Human Capital Index (HCI) separates the years children spend in school from the learning those years produce
