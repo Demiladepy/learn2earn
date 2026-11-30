@@ -20,7 +20,11 @@ from src import config  # noqa: E402
 from src.m6_certify import COMPS, _query, _scale  # noqa: E402
 from src.m10_roi import BEST_BUY_COST_PER_LAYS, EVIDENCE, MATERIALS_NOTE  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import importlib  # noqa: E402
+
 import ui  # noqa: E402
+
+importlib.reload(ui)  # Streamlit reruns this file on each change but keeps imported modules cached; refresh the theme too
 
 st.set_page_config(page_title="LROI: Learning Return on Investment", page_icon=":books:", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -79,8 +83,8 @@ ui.cta([("Vote for Team Oyster", "https://www.10alytics.io/hackathon/vote", True
 ui.judges([
     ("For data judges", f"Real World Bank data, cross-checked: the case-file learning data match the World Bank formula for "
                         f"{mv('lays_check_countries')} countries, every difference {mv('lays_check_max_abs_diff')} years. Every source and cleaning rule is logged."),
-    ("For product judges", "One question per tab. A ministry picks its country, sees what its money buys, what to buy instead, "
-                           "and tests a scenario. Works on a phone."),
+    ("For product judges", "Built for a budget decision. A ministry or funder picks a country and sees what its money buys today, "
+                           "what to buy instead, and what changes if it acts. Works on a phone."),
     ("For engineering judges", "One command rebuilds every number from raw files in under five minutes. Solver property tests, "
                                "Z3 proofs and a claim checker that fails if any figure drifts from the code."),
 ])
