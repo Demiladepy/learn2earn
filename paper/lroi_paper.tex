@@ -206,7 +206,10 @@ LAYS exists for few years, and the HCI uses the latest available test per countr
 old. The data years also differ: learning outcomes are from the 2020 HCI, while funding per student comes from the
 latest year up to 2018 (2016 for the median country) and GDP per capita from 2018, so the dollar ledger is in late-2010s
 prices. Forecasts are made only for the \M{m4_countries_forecast} countries with secondary enrolment observed since 2010;
-\M{m4_countries_stale} countries whose latest observation is older get none. Funding per student is reported for fewer countries than learning outcomes, which limits the dollar ledger to
+\M{m4_countries_stale} countries whose latest observation is older get none. The forecasting model was trained and tested on horizons of up to 12 years, but
+\M{m4_countries_beyond_horizon} forecasts need a longer horizon to reach 2030, including
+\M{m4_countries_off_track_beyond_horizon} of the \M{m4_countries_off_track} countries classed as off track. The reported
+accuracy and coverage do not cover these long-range forecasts, so treat them as rough estimates. Funding per student is reported for fewer countries than learning outcomes, which limits the dollar ledger to
 \M{ledger_countries} countries. Enrolment is not completion. Our intervals encode stated assumptions; the proofs guarantee
 conclusions \emph{given} those intervals, not the intervals themselves. Nothing here identifies the causal effect of an
 intervention; the typology maps constraints to plausible levers, to be tested.
