@@ -1,6 +1,6 @@
 # Proof report: certified top-k targeting
 
-Solver: z3 5.4.1. k = 10. All proofs took 111.4 s.
+Solver: z3 5.4.1. k = 10. All proofs took 109.3 s.
 
 ## What is proven
 

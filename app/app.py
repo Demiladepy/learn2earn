@@ -67,8 +67,8 @@ ui.hero(mv("ledger_total_usd_annual"),
 if SYN:
     st.warning("Running on a synthetic test fixture. These numbers are not findings.")
 ui.kpis([
-    (mv("median_waste_share_pct"), "of school time produces no measured learning in the median country"),
     (f"{mv('roi_median_multiple_lmic')}×", f"what today's spending pays for a year of learning vs the best programmes ({mv('roi_median_bau_cost_per_lays_lmic_usd')} vs {mv('roi_best_buy_cost_per_lays_usd')})"),
+    (mv("median_waste_share_pct"), "of school time produces no measured learning in the median country"),
     (f"{mv('m4_countries_off_track')} of {mv('m4_countries_forecast')}", "countries miss the 2030 secondary-enrolment benchmark even at the optimistic end"),
     (mv("m6_proven_top20"), "countries proven top-20 priorities under every weighting and data scenario"),
 ])

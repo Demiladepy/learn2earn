@@ -78,8 +78,8 @@ def hero(big: str, team_html: str) -> None:
   <div>
     <div class="eyebrow">Team Oyster · 10Alytics Global Hackathon 2026 · Education Track</div>
     <h1>Learning Return on Investment</h1>
-    <p>Children spend more years in school than ever, but much of that time produces no measured learning.
-    LROI prices that gap, shows what a dollar can buy instead, and proves which countries to act on first.</p>
+    <p>Governments are paying for school years that produce no learning. LROI puts a dollar figure on that waste,
+    shows where the next education dollar earns the biggest return, and proves which countries to invest in first.</p>
     <div class="team">{team_html}</div>
   </div>
   <div class="big"><b>{big}</b><span>of public primary and secondary spending a year buys schooling but no measured learning</span></div>
